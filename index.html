@@ -1,0 +1,1884 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Table &amp; Cabinet 3D Flagship Store</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/examples/js/controls/OrbitControls.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Bricolage Grotesque"', 'system-ui', 'sans-serif'],
+            sans: ['"DM Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'DM Sans', system-ui, sans-serif; }
+    h1, h2, h3, .font-display { font-family: 'Bricolage Grotesque', system-ui, sans-serif; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
+    .brutal-card { border: 2px solid #0a0a0a; box-shadow: 4px 4px 0px 0px #0a0a0a; }
+    .dark .brutal-card { border: 2px solid #e5e5e5; box-shadow: 4px 4px 0px 0px #B9FF66; }
+    .brutal-btn { border: 2px solid #0a0a0a; box-shadow: 3px 3px 0px 0px #0a0a0a; transition: transform 140ms ease, box-shadow 140ms ease; }
+    .dark .brutal-btn { border: 2px solid #e5e5e5; box-shadow: 3px 3px 0px 0px #e5e5e5; }
+    .brutal-btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0px 0px #0a0a0a; }
+    ::-webkit-scrollbar { height: 6px; width: 6px; }
+    ::-webkit-scrollbar-thumb { background: #0a0a0a; border-radius: 9999px; }
+    #store-3d-canvas { touch-action: none; display: block; width: 100%; height: 100%; cursor: grab; }
+    #store-3d-canvas:active { cursor: grabbing; }
+  </style>
+</head>
+<body class="bg-[#F4F1EA] text-neutral-950 dark:bg-[#121212] dark:text-neutral-100 antialiased min-h-screen flex flex-col">
+
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-30 bg-[#F4F1EA] dark:bg-[#121212] border-b-2 border-neutral-950 dark:border-neutral-200">
+    <!-- Desktop Header -->
+    <div class="hidden lg:flex max-w-7xl mx-auto px-6 h-16 items-center justify-between gap-6">
+      <button onclick="switchTab('store3d')" class="inline-flex items-center gap-2.5 text-lg font-extrabold font-display tracking-tight whitespace-nowrap shrink-0 cursor-pointer">
+        <span class="w-9 h-9 rounded-lg border-2 border-neutral-950 dark:border-neutral-200 bg-white dark:bg-neutral-900 shadow-[2px_2px_0px_0px_#0a0a0a] flex items-center justify-center">
+          <svg viewBox="0 0 32 32" fill="none" class="w-6 h-6"><rect x="15" y="4" width="13" height="22" rx="1.5" fill="#B9FF66" stroke="currentColor" stroke-width="2.2"/><line x1="21.5" y1="4" x2="21.5" y2="26" stroke="currentColor" stroke-width="2"/><rect x="3" y="16" width="16" height="4" rx="1" fill="#fff" stroke="currentColor" stroke-width="2.2"/><line x1="6" y1="20" x2="6" y2="29" stroke="currentColor" stroke-width="2.2"/><line x1="16" y1="20" x2="16" y2="29" stroke="currentColor" stroke-width="2.2"/></svg>
+        </span>
+        <span>Table &amp; Cabinet</span>
+      </button>
+      <nav class="flex items-center gap-3">
+        <button onclick="switchTab('store3d')" id="dnav-store3d" class="nav-link relative py-2 px-3 rounded-lg text-sm font-extrabold border-2 border-neutral-950 bg-[#B9FF66] text-neutral-950 whitespace-nowrap cursor-pointer">3D Store</button>
+        <button onclick="switchTab('overview')" id="dnav-overview" class="nav-link relative py-2 px-3 rounded-lg text-sm font-bold text-neutral-700 dark:text-neutral-300 border-2 border-transparent whitespace-nowrap cursor-pointer">Ringkasan</button>
+        <button onclick="switchTab('commodity')" id="dnav-commodity" class="nav-link relative py-2 px-3 rounded-lg text-sm font-bold text-neutral-700 dark:text-neutral-300 border-2 border-transparent whitespace-nowrap cursor-pointer">Komoditas</button>
+        <button onclick="switchTab('whatsapp')" id="dnav-whatsapp" class="nav-link relative py-2 px-3 rounded-lg text-sm font-bold text-neutral-700 dark:text-neutral-300 border-2 border-transparent whitespace-nowrap cursor-pointer">Laporan WA</button>
+      </nav>
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="toggleTheme()" class="brutal-btn px-3.5 py-2 min-h-[40px] rounded-lg bg-white dark:bg-neutral-900 text-xs font-bold cursor-pointer">
+          <span id="theme-icon-desktop">Gelap</span>
+        </button>
+        <button onclick="loadData()" id="btn-sync-desktop" class="brutal-btn inline-flex items-center gap-2 px-4 py-2 min-h-[40px] rounded-lg bg-[#B9FF66] text-neutral-950 text-xs font-extrabold whitespace-nowrap cursor-pointer">
+          <span id="sync-label-desktop">Sync Data</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Top Bar -->
+    <div class="flex lg:hidden h-12 px-4 items-center justify-between gap-3">
+      <div class="inline-flex items-center gap-2 min-w-0">
+        <span class="w-7 h-7 rounded-md border-2 border-neutral-950 dark:border-neutral-200 bg-white dark:bg-neutral-900 flex items-center justify-center shrink-0">
+          <svg viewBox="0 0 32 32" fill="none" class="w-5 h-5"><rect x="15" y="4" width="13" height="22" rx="1.5" fill="#B9FF66" stroke="currentColor" stroke-width="2.2"/><rect x="3" y="16" width="16" height="4" rx="1" fill="#fff" stroke="currentColor" stroke-width="2.2"/><line x1="6" y1="20" x2="6" y2="29" stroke="currentColor" stroke-width="2.2"/><line x1="16" y1="20" x2="16" y2="29" stroke="currentColor" stroke-width="2.2"/></svg>
+        </span>
+        <span class="text-sm font-extrabold font-display tracking-tight truncate">Table &amp; Cabinet</span>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button onclick="toggleTheme()" aria-label="Ganti tema" class="min-h-[38px] px-2.5 flex items-center justify-center rounded-lg border-2 border-neutral-950 dark:border-neutral-200 bg-white dark:bg-neutral-900 text-xs font-bold">
+          <span id="theme-icon-mobile">Gelap</span>
+        </button>
+        <button onclick="loadData()" aria-label="Refresh data" class="min-h-[38px] px-3 flex items-center justify-center rounded-lg border-2 border-neutral-950 dark:border-neutral-200 bg-[#B9FF66] text-neutral-950 text-xs font-extrabold">
+          <span id="sync-label-mobile">Sync</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 pt-4 pb-24 lg:pb-12">
+    <div id="error-box" class="hidden mb-4 p-4 rounded-xl bg-[#FF6B6B]/25 dark:bg-rose-950/50 border-2 border-neutral-950 dark:border-rose-400 text-xs sm:text-sm font-bold flex items-center justify-between gap-3">
+      <span id="error-text">Gagal memuat data.</span>
+      <button onclick="loadData()" class="brutal-btn px-3 py-1.5 rounded-lg bg-[#FFE600] text-neutral-950 text-xs font-extrabold cursor-pointer">Coba Lagi</button>
+    </div>
+
+    <!-- TAB 0: 3D STORE ISOMETRIC (DEFAULT) -->
+    <section id="tab-store3d" class="space-y-4"></section>
+
+    <!-- TAB 1: RINGKASAN -->
+    <section id="tab-overview" class="hidden space-y-6"></section>
+
+    <!-- TAB 2: KOMODITAS -->
+    <section id="tab-commodity" class="hidden space-y-6"></section>
+
+    <!-- TAB 3: LAPORAN WA -->
+    <section id="tab-whatsapp" class="hidden space-y-6"></section>
+  </main>
+
+  <!-- Mobile Fixed Bottom Tab Bar (4 Tabs) -->
+  <nav class="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#F4F1EA] dark:bg-[#121212] border-t-2 border-neutral-950 dark:border-neutral-200 pb-safe">
+    <div class="grid grid-cols-4 h-14 items-center px-1.5 gap-1">
+      <button onclick="switchTab('store3d')" id="mnav-store3d" class="min-h-[44px] rounded-lg flex flex-col items-center justify-center gap-0.5 bg-[#B9FF66] text-neutral-950 border-2 border-neutral-950 shadow-[2px_2px_0px_0px_#0a0a0a]">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+        <span class="text-[10px] font-extrabold">3D Store</span>
+      </button>
+      <button onclick="switchTab('overview')" id="mnav-overview" class="min-h-[44px] rounded-lg flex flex-col items-center justify-center gap-0.5 text-neutral-700 dark:text-neutral-300 border-2 border-transparent">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+        <span class="text-[10px] font-semibold">Ringkasan</span>
+      </button>
+      <button onclick="switchTab('commodity')" id="mnav-commodity" class="min-h-[44px] rounded-lg flex flex-col items-center justify-center gap-0.5 text-neutral-700 dark:text-neutral-300 border-2 border-transparent">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        <span class="text-[10px] font-semibold">Komoditas</span>
+      </button>
+      <button onclick="switchTab('whatsapp')" id="mnav-whatsapp" class="min-h-[44px] rounded-lg flex flex-col items-center justify-center gap-0.5 text-neutral-700 dark:text-neutral-300 border-2 border-transparent">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span class="text-[10px] font-semibold">Laporan WA</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    const GAS_EXEC_URL = "https://script.google.com/macros/s/AKfycbzBOlB5a5yueUPra8Cxa9aVLwbqaTj6FEScL-ltonI5VOZJ6I78iD-3oIidmWQr0a2q/exec";
+
+    const COM_NAMES = {
+      BB01: 'TV & Media Storage',
+      BB02: 'Occasional Tables',
+      BB03: 'Dining & Accent Tables',
+      BB04: 'Open Shelving',
+      BB05: 'Storage Cabinet'
+    };
+    const ALL_BB = ['BB01', 'BB02', 'BB03', 'BB04', 'BB05'];
+    const ALL_CMH = ['CORE', 'MEDIUM', 'HIGH'];
+
+    // 4 Karakter Hunter x Hunter -> mewakili data Komoditas
+    const HXH_AGENTS = [
+      { id: 'killua', name: 'Killua', title: 'Zone Sneaker & Digital', codes: ['BB01', 'BB02'], pos: [-4.4, 0, -1.6], rotY: 0.45, accent: '#38bdf8' },
+      { id: 'gon', name: 'Gon', title: 'Zone Center Display', codes: ['BB03'], pos: [-1.7, 0, -2.5], rotY: 0.25, accent: '#4ade80' },
+      { id: 'kurapika', name: 'Kurapika', title: 'Zone Apparel Rack', codes: ['BB04'], pos: [0.6, 0, -0.8], rotY: -0.35, accent: '#facc15' },
+      { id: 'leorio', name: 'Leorio', title: 'Zone Executive Cabinet', codes: ['BB05'], pos: [3.1, 0, -1.9], rotY: -0.5, accent: '#60a5fa' }
+    ];
+
+    // 3 Karakter One Piece -> mewakili data SMT (Star, Average, Poor)
+    const SMT_AGENTS = [
+      { id: 'luffy', name: 'Luffy', title: 'SMT Star (Top Performer)', tier: 'STAR', pos: [2.2, 0, 2.3], rotY: -0.6, accent: '#B9FF66' },
+      { id: 'zoro', name: 'Zoro', title: 'SMT Average (Core Crew)', tier: 'AVERAGE', pos: [-0.5, 0, 3.0], rotY: 0.3, accent: '#FFE600' },
+      { id: 'sanji', name: 'Sanji', title: 'SMT Poor (Focus Coaching)', tier: 'POOR', pos: [4.5, 0, 1.3], rotY: -0.85, accent: '#FF6B6B' }
+    ];
+
+    let state = {
+      tab: 'store3d',
+      dark: localStorage.getItem('tc_gas_dark') === '1',
+      data: null,
+      selectedMonthIndex: 10,
+      showSmtList: false,
+      smtFilter: 'ALL',
+      periodView: 'compare',
+      selectedCommodity: 'ALL',
+      selectedCmh: 'ALL',
+      topSortMode: 'value',
+      searchQuery: '',
+      selectedActor: null,
+      storePreset: 'iso',
+      autoRotate: false,
+      showLabels: true,
+      waOverrides: {
+        recipients: 'Pak Reygi, Pak Ipay, Pak Bayu',
+        monthLabel: 'November 2026',
+        smtTotalLabel: '32',
+        promosText: [
+          'Promo 30% Cabinet Selected',
+          'Extra Disc 30% CT Medium-High bundling Sofa Brand Living',
+          'BOGO Series Cabinet Display',
+          'ADDED 15% LAST STOCK'
+        ].join('
+'),
+        activitiesText: [
+          'Tools Bundling Sofa brand X CT',
+          'STR produk baru',
+          'LSM Produk DS 3-6 bulan'
+        ].join('
+'),
+        actionPlan2: ''
+      }
+    };
+
+    if (state.dark) document.documentElement.classList.add('dark');
+
+    function toggleTheme() {
+      state.dark = !state.dark;
+      document.documentElement.classList.toggle('dark', state.dark);
+      localStorage.setItem('tc_gas_dark', state.dark ? '1' : '0');
+      const mIcon = document.getElementById('theme-icon-mobile');
+      const dIcon = document.getElementById('theme-icon-desktop');
+      if (mIcon) mIcon.textContent = state.dark ? 'Terang' : 'Gelap';
+      if (dIcon) dIcon.textContent = state.dark ? 'Terang' : 'Gelap';
+      if (threeCtx.scene) {
+        threeCtx.scene.background = new THREE.Color(state.dark ? 0x111318 : 0xe7e2d8);
+      }
+      renderAll();
+    }
+
+    function logoSvg(cls) {
+      return '<svg viewBox="0 0 32 32" fill="none" class="' + (cls || 'w-5 h-5') + '"><rect x="15" y="4" width="13" height="22" rx="1.5" fill="#B9FF66" stroke="currentColor" stroke-width="2.2"/><line x1="21.5" y1="4" x2="21.5" y2="26" stroke="currentColor" stroke-width="2"/><line x1="18.5" y1="13" x2="18.5" y2="17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="24.5" y1="13" x2="24.5" y2="17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="3" y="16" width="16" height="4" rx="1" fill="#fff" stroke="currentColor" stroke-width="2.2"/><line x1="6" y1="20" x2="6" y2="29" stroke="currentColor" stroke-width="2.2"/><line x1="16" y1="20" x2="16" y2="29" stroke="currentColor" stroke-width="2.2"/></svg>';
+    }
+
+    function comIcon(code) {
+      if (code === 'BB01') {
+        return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5"><rect x="6" y="3" width="12" height="7" rx="1"/><line x1="12" y1="10" x2="12" y2="13"/><rect x="2" y="13" width="20" height="6" rx="1"/><line x1="9" y1="13" x2="9" y2="19"/><line x1="15" y1="13" x2="15" y2="19"/><line x1="5" y1="19" x2="5" y2="21.5" stroke-linecap="round"/><line x1="19" y1="19" x2="19" y2="21.5" stroke-linecap="round"/></svg>';
+      }
+      if (code === 'BB02') {
+        return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5"><rect x="3" y="8" width="18" height="3.5" rx="1"/><line x1="6" y1="11.5" x2="5" y2="20" stroke-linecap="round"/><line x1="18" y1="11.5" x2="19" y2="20" stroke-linecap="round"/><line x1="6" y1="16" x2="18" y2="16"/></svg>';
+      }
+      if (code === 'BB03') {
+        return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5"><rect x="2" y="7" width="20" height="3" rx="1"/><line x1="5" y1="10" x2="5" y2="20" stroke-linecap="round"/><line x1="19" y1="10" x2="19" y2="20" stroke-linecap="round"/><line x1="12" y1="10" x2="12" y2="17" stroke-linecap="round"/></svg>';
+      }
+      if (code === 'BB04') {
+        return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5"><rect x="4" y="3" width="16" height="18" rx="1"/><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="11" y1="3" x2="11" y2="9"/><line x1="14" y1="9" x2="14" y2="15"/></svg>';
+      }
+      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5"><rect x="4" y="3" width="16" height="16" rx="1"/><line x1="12" y1="3" x2="12" y2="19"/><line x1="9.5" y1="10" x2="9.5" y2="13" stroke-linecap="round"/><line x1="14.5" y1="10" x2="14.5" y2="13" stroke-linecap="round"/><line x1="6.5" y1="19" x2="6.5" y2="21.5" stroke-linecap="round"/><line x1="17.5" y1="19" x2="17.5" y2="21.5" stroke-linecap="round"/></svg>';
+    }
+
+    function switchTab(tab) {
+      state.tab = tab;
+      ['store3d', 'overview', 'commodity', 'whatsapp'].forEach(t => {
+        const sec = document.getElementById('tab-' + t);
+        if (sec) sec.classList.toggle('hidden', t !== tab);
+        const dn = document.getElementById('dnav-' + t);
+        const mn = document.getElementById('mnav-' + t);
+        if (dn) {
+          dn.className = 'nav-link relative py-2 px-3 rounded-lg text-sm whitespace-nowrap cursor-pointer border-2 transition-all ' +
+            (t === tab
+              ? 'bg-[#B9FF66] text-neutral-950 font-extrabold border-neutral-950 shadow-[2px_2px_0px_0px_#0a0a0a]'
+              : 'font-bold text-neutral-700 dark:text-neutral-300 border-transparent hover:border-neutral-950 dark:hover:border-neutral-300');
+        }
+        if (mn) {
+          mn.className = 'min-h-[44px] rounded-lg flex flex-col items-center justify-center gap-0.5 border-2 ' +
+            (t === tab
+              ? 'bg-[#B9FF66] text-neutral-950 font-extrabold border-neutral-950 shadow-[2px_2px_0px_0px_#0a0a0a]'
+              : 'text-neutral-700 dark:text-neutral-300 font-semibold border-transparent');
+        }
+      });
+      if (tab === 'store3d') {
+        setTimeout(() => {
+          initOrResize3D();
+          sync3DDataVisuals();
+        }, 40);
+      }
+    }
+
+    function num(v) {
+      if (typeof v === 'number') return isFinite(v) ? v : 0;
+      if (v === null || v === undefined || v === '') return 0;
+      let s = String(v).trim();
+      if (!s || s === '#N/A' || s === '#DIV/0!' || s === '-') return 0;
+      let neg = false;
+      if (s.startsWith('(') && s.endsWith(')')) { neg = true; s = s.slice(1, -1); }
+      if (s.startsWith('-')) { neg = true; s = s.slice(1); }
+      s = s.replace(/[%\s]/g, '');
+      if (s.includes(',') && s.includes('.')) s = s.replace(/,/g, '');
+      else if (s.includes(',')) {
+        const p = s.split(',');
+        s = (p.length > 2 || (p.length === 2 && p[1].length === 3)) ? s.replace(/,/g, '') : s.replace(',', '.');
+      }
+      const n = parseFloat(s);
+      return isFinite(n) ? (neg ? -n : n) : 0;
+    }
+
+    function pct(v) {
+      if (typeof v === 'number') return Math.abs(v) <= 5 ? v * 100 : v;
+      const s = String(v || '').trim();
+      const n = num(s);
+      if (s && !s.includes('%') && Math.abs(n) <= 5 && n !== 0) return n * 100;
+      return n;
+    }
+
+    function formatIDR(val, compact) {
+      const abs = Math.abs(val || 0);
+      const sign = val < 0 ? '-' : '';
+      if (compact) {
+        if (abs >= 1e9) return sign + 'Rp ' + (abs / 1e9).toFixed(2) + ' M';
+        if (abs >= 1e6) return sign + 'Rp ' + (abs / 1e6).toFixed(1) + ' Jt';
+        if (abs >= 1e3) return sign + 'Rp ' + (abs / 1e3).toFixed(0) + ' Rb';
+      }
+      return sign + 'Rp ' + Math.round(abs).toLocaleString('id-ID');
+    }
+
+    function formatPlain(val) {
+      const abs = Math.abs(Math.round(val || 0)).toLocaleString('id-ID');
+      return val < 0 ? '-' + abs : abs;
+    }
+
+    function formatSignedPct(val, dec = 2) {
+      const f = Math.abs(val || 0).toFixed(dec);
+      if (val > 0) return '+' + f + '%';
+      if (val < 0) return '-' + f + '%';
+      return '0.00%';
+    }
+
+    function esc(s) {
+      return String(s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    }
+
+    function parsePayload(raw) {
+      const master = (raw.grids && raw.grids.master) || [];
+      const ytd = (raw.grids && raw.grids.ytd) || [];
+      const smtGrid = (raw.grids && raw.grids.smt) || [];
+
+      const comTotals = {};
+      ALL_BB.forEach(c => comTotals[c] = { curVal:0, curQty:0, lyVal:0, lyQty:0, lmVal:0, lmQty:0, desc: COM_NAMES[c] });
+      const cmhTotals = {};
+      ALL_CMH.forEach(t => cmhTotals[t] = { curVal:0, curQty:0, lyVal:0, lyQty:0, lmVal:0, lmQty:0 });
+
+      const skuMap = new Map();
+      const upsert = (sku, name, code, desc, cmhRaw, period, qty, val) => {
+        const key = sku || name;
+        if (!key) return;
+        let item = skuMap.get(key);
+        if (!item) {
+          item = { sku: sku || '-', name: name || sku, commodity: code, commodityName: desc || COM_NAMES[code], cmh: cmhRaw || 'CORE', currentQty:0, currentValue:0, lyQty:0, lyValue:0, lmQty:0, lmValue:0 };
+          skuMap.set(key, item);
+        }
+        if (period === 'cur') { item.currentQty += qty; item.currentValue += val; if (cmhRaw && cmhRaw !== '#N/A') item.cmh = cmhRaw; }
+        else if (period === 'ly') { item.lyQty += qty; item.lyValue += val; }
+        else { item.lmQty += qty; item.lmValue += val; }
+      };
+
+      const normBB = v => {
+        const c = String(v || '').trim().toUpperCase();
+        return ALL_BB.includes(c) ? c : null;
+      };
+      const normCMH = v => {
+        const t = String(v || '').trim().toUpperCase();
+        return ALL_CMH.includes(t) ? t : null;
+      };
+
+      for (let r = 1; r < master.length; r++) {
+        const row = master[r];
+        if (!row) continue;
+        const cCode = normBB(row[4]);
+        if (cCode) {
+          const q = num(row[2]), v = num(row[3]), d = String(row[5] || '').trim() || COM_NAMES[cCode], cmh = normCMH(row[6]);
+          comTotals[cCode].curVal += v; comTotals[cCode].curQty += q; comTotals[cCode].desc = d;
+          if (cmh) { cmhTotals[cmh].curVal += v; cmhTotals[cmh].curQty += q; }
+          upsert(String(row[0]||'').trim(), String(row[1]||'').trim(), cCode, d, String(row[6]||'').trim(), 'cur', q, v);
+        }
+        const lyCode = normBB(row[14]);
+        if (lyCode) {
+          const q = num(row[12]), v = num(row[13]), d = String(row[15] || '').trim() || COM_NAMES[lyCode], cmh = normCMH(row[16]);
+          comTotals[lyCode].lyVal += v; comTotals[lyCode].lyQty += q;
+          if (cmh) { cmhTotals[cmh].lyVal += v; cmhTotals[cmh].lyQty += q; }
+          upsert(String(row[10]||'').trim(), String(row[11]||'').trim(), lyCode, d, String(row[16]||'').trim(), 'ly', q, v);
+        }
+        const lmCode = normBB(row[23]);
+        if (lmCode) {
+          const q = num(row[21]), v = num(row[22]), d = String(row[24] || '').trim() || COM_NAMES[lmCode], cmh = normCMH(row[25]);
+          comTotals[lmCode].lmVal += v; comTotals[lmCode].lmQty += q;
+          if (cmh) { cmhTotals[cmh].lmVal += v; cmhTotals[cmh].lmQty += q; }
+          upsert(String(row[19]||'').trim(), String(row[20]||'').trim(), lmCode, d, String(row[25]||'').trim(), 'lm', q, v);
+        }
+      }
+
+      const totalCurCom = ALL_BB.reduce((s, c) => s + comTotals[c].curVal, 0);
+      const totalLyCom = ALL_BB.reduce((s, c) => s + comTotals[c].lyVal, 0);
+      const totalLmCom = ALL_BB.reduce((s, c) => s + comTotals[c].lmVal, 0);
+
+      const commodities = ALL_BB.map(code => {
+        const d = comTotals[code];
+        return {
+          code, name: d.desc,
+          currentValue: d.curVal, currentQty: d.curQty,
+          lyValue: d.lyVal, lyQty: d.lyQty,
+          lmValue: d.lmVal, lmQty: d.lmQty,
+          growthLyPct: d.lyVal > 0 ? ((d.curVal - d.lyVal) / d.lyVal) * 100 : (d.curVal > 0 ? 100 : 0),
+          growthLyValue: d.curVal - d.lyVal,
+          growthLmPct: d.lmVal > 0 ? ((d.curVal - d.lmVal) / d.lmVal) * 100 : (d.curVal > 0 ? 100 : 0),
+          growthLmValue: d.curVal - d.lmVal,
+          sharePct: totalCurCom > 0 ? (d.curVal / totalCurCom) * 100 : 0
+        };
+      });
+
+      const cmh = ALL_CMH.map(tier => {
+        const d = cmhTotals[tier];
+        return {
+          tier, currentValue: d.curVal, currentQty: d.curQty,
+          lyValue: d.lyVal, lyQty: d.lyQty, lmValue: d.lmVal, lmQty: d.lmQty,
+          growthLyPct: d.lyVal > 0 ? ((d.curVal - d.lyVal) / d.lyVal) * 100 : 0,
+          growthLmPct: d.lmVal > 0 ? ((d.curVal - d.lmVal) / d.lmVal) * 100 : 0,
+          sharePct: totalCurCom > 0 ? (d.curVal / totalCurCom) * 100 : 0
+        };
+      });
+
+      const products = Array.from(skuMap.values()).map(p => ({
+        ...p,
+        deltaLyValue: p.currentValue - p.lyValue,
+        deltaLyQty: p.currentQty - p.lyQty,
+        deltaLmValue: p.currentValue - p.lmValue,
+        deltaLmQty: p.currentQty - p.lmQty
+      }));
+
+      // SMT parsing
+      const smtMembers = [];
+      for (let r = 1; r < smtGrid.length; r++) {
+        const row = smtGrid[r];
+        if (!row) continue;
+        const id = String(row[0] || '').trim();
+        const name = String(row[1] || '').trim();
+        const cat = String(row[6] || '').trim().toUpperCase();
+        if (!id || !name || !['STAR','AVERAGE','POOR'].includes(cat)) continue;
+        smtMembers.push({ id, name, target: num(row[2]), sales: num(row[3]), gap: num(row[4]), achPct: pct(row[5]), category: cat });
+      }
+      let star = smtMembers.filter(m => m.category === 'STAR').length;
+      let average = smtMembers.filter(m => m.category === 'AVERAGE').length;
+      let poor = smtMembers.filter(m => m.category === 'POOR').length;
+      let smtTotal = smtMembers.length;
+      if (smtTotal === 0 && ytd.length > 19) {
+        average = num(ytd[16][25]); poor = num(ytd[17][25]); star = num(ytd[18][25]);
+        smtTotal = num(ytd[19][25]) || (average + poor + star);
+      }
+
+      // Auto-summary & Action Plan #2 (Persis seperti script awal)
+      const activeComs = commodities.filter(c => c.currentValue > 0 || c.lyValue > 0 || c.lmValue > 0);
+      const negComs = activeComs.filter(c => c.growthLyPct < 0 || c.growthLmPct < 0).sort((a,b) => a.growthLyPct - b.growthLyPct);
+      const worst = negComs[0] || null;
+      const secondWorst = negComs[1] || null;
+      const posComs = activeComs.filter(c => c.growthLyPct > 0 || c.growthLmPct > 0).sort((a,b) => Math.max(b.growthLyPct,b.growthLmPct) - Math.max(a.growthLyPct,a.growthLmPct));
+
+      const declPool = worst ? products.filter(p => p.commodity === worst.code && (p.deltaLyValue < 0 || p.deltaLmValue < 0)) : products.filter(p => p.deltaLyValue < 0 || p.deltaLmValue < 0);
+      const topDeclines = declPool.sort((a,b) => Math.min(a.deltaLyValue, a.deltaLmValue) - Math.min(b.deltaLyValue, b.deltaLmValue)).slice(0, 3);
+      const topPosProds = products.filter(p => p.currentValue > 0).sort((a,b) => b.currentValue - a.currentValue).slice(0, 3);
+
+      const lines = [];
+      if (worst) {
+        lines.push('• Penurunan minus growth tertinggi ada di komoditas ' + worst.code + ' (' + worst.name + '): LY ' + formatSignedPct(worst.growthLyPct) + ' (' + formatIDR(worst.growthLyValue, true) + ' / ' + (worst.currentQty - worst.lyQty) + ' pcs) dan LM ' + formatSignedPct(worst.growthLmPct) + ' (' + formatIDR(worst.growthLmValue, true) + ' / ' + (worst.currentQty - worst.lmQty) + ' pcs).');
+      }
+      if (topDeclines.length) {
+        lines.push('• Produk terdampak penurunan terbesar: ' + topDeclines.map(p => p.name + ' (' + p.commodity + ': skrg ' + p.currentQty + ' pcs vs LY ' + p.lyQty + ' pcs / LM ' + p.lmQty + ' pcs)').join('; ') + '.');
+      }
+      if (posComs.length) {
+        lines.push('• Highlight positif komoditas: ' + posComs.map(c => c.code + ' ' + c.name + ' (LY ' + formatSignedPct(c.growthLyPct) + ' · LM ' + formatSignedPct(c.growthLmPct) + ', ' + c.currentQty + ' pcs)').join('; ') + '.');
+      }
+      if (topPosProds.length) {
+        lines.push('• Kontributor produk tertinggi berjalan: ' + topPosProds.map(p => p.name + ' (' + p.currentQty + ' pcs · ' + formatIDR(p.currentValue, true) + ')').join('; ') + '.');
+      }
+
+      const gapAbs = Math.abs(raw.kpi.gapValue || 0);
+      const gapPhrase = (raw.kpi.gapValue || 0) < 0 && gapAbs > 0 ? 'kejar defisit pace ' + formatIDR(gapAbs, true) : 'pertahankan surplus pace penjualan';
+      const recTargets = [worst, secondWorst].filter(Boolean).map(c => c.code + ' ' + c.name + ' (' + formatSignedPct(c.growthLyPct, 1) + ' LY)').join(' & ');
+      const posMom = posComs.slice(0, 2).map(c => c.code + ' (+' + Math.max(c.growthLyPct, c.growthLmPct).toFixed(1) + '%)').join(' & ');
+      const recommendedActionPlan = [
+        'Dibantu generate trafik & follow-up closing untuk ' + gapPhrase,
+        recTargets ? 'fokus recovery ' + recTargets + ' via bundling Sofa + CT/TV Stand' : '',
+        'coaching harian ' + poor + ' SMT Poor & ' + average + ' SMT Average agar minimal closing 1 transaksi/hari',
+        posMom ? 'serta dorong momentum positif ' + posMom + ' dengan promo Cabinet & Last Stock 15%.' : ''
+      ].filter(Boolean).join(', ');
+
+      return {
+        ...raw,
+        kpi: {
+          ...raw.kpi,
+          growthLyValue: totalLyCom > 0 ? raw.kpi.mtd - totalLyCom : 0,
+          growthLmValue: totalLmCom > 0 ? raw.kpi.mtd - totalLmCom : 0
+        },
+        commodities,
+        cmh,
+        products,
+        smt: {
+          total: smtTotal, star, starPct: smtTotal > 0 ? (star/smtTotal)*100 : 0,
+          average, averagePct: smtTotal > 0 ? (average/smtTotal)*100 : 0,
+          poor, poorPct: smtTotal > 0 ? (poor/smtTotal)*100 : 0,
+          members: smtMembers.sort((a,b) => b.sales - a.sales)
+        },
+        autoSummary: {
+          worstCommodity: worst,
+          topDecliningProducts: topDeclines,
+          positiveCommodities: posComs,
+          narrativeText: lines.join('
+'),
+          recommendedActionPlan
+        }
+      };
+    }
+
+    // =========================================================================
+    // 3D ISOMETRIC FLAGSHIP NIKE / ADIDAS STORE + HxH & ONE PIECE CHARACTERS
+    // =========================================================================
+    const threeCtx = {
+      scene: null,
+      camera: null,
+      renderer: null,
+      controls: null,
+      raycaster: null,
+      pointer: null,
+      hitMeshes: [],
+      actors: new Map(),
+      kpiTexture: null,
+      kpiCanvas: null,
+      clock: null,
+      animating: false,
+      errorMsg: ''
+    };
+
+    function createAgentBadgeSprite(name, subtext, accentHex) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 440;
+      canvas.height = 132;
+      const ctx = canvas.getContext('2d');
+
+      // Card dark glass neobrutal
+      ctx.fillStyle = 'rgba(12, 15, 22, 0.92)';
+      ctx.beginPath();
+      ctx.roundRect(10, 10, 420, 112, 18);
+      ctx.fill();
+
+      ctx.strokeStyle = accentHex || '#B9FF66';
+      ctx.lineWidth = 5;
+      ctx.stroke();
+
+      // Accent pill top-left
+      ctx.fillStyle = accentHex || '#B9FF66';
+      ctx.beginPath();
+      ctx.roundRect(26, 22, 130, 28, 8);
+      ctx.fill();
+
+      ctx.fillStyle = '#09090b';
+      ctx.font = '800 17px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(name.toUpperCase(), 91, 36);
+
+      // Metric text
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '700 22px monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText(subtext || 'Memuat data...', 26, 84);
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.needsUpdate = true;
+      const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
+      const sprite = new THREE.Sprite(mat);
+      sprite.scale.set(2.55, 0.76, 1);
+      sprite.userData = { canvas, ctx, tex, name, accentHex };
+      return sprite;
+    }
+
+    function updateAgentBadge(sprite, subtext) {
+      if (!sprite || !sprite.userData) return;
+      const { canvas, ctx, tex, name, accentHex } = sprite.userData;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = 'rgba(12, 15, 22, 0.92)';
+      ctx.beginPath();
+      ctx.roundRect(10, 10, 420, 112, 18);
+      ctx.fill();
+
+      ctx.strokeStyle = accentHex || '#B9FF66';
+      ctx.lineWidth = 5;
+      ctx.stroke();
+
+      ctx.fillStyle = accentHex || '#B9FF66';
+      ctx.beginPath();
+      ctx.roundRect(26, 22, 145, 28, 8);
+      ctx.fill();
+
+      ctx.fillStyle = '#09090b';
+      ctx.font = '800 17px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(name.toUpperCase(), 98, 36);
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '700 21px monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText(subtext, 26, 84);
+
+      tex.needsUpdate = true;
+    }
+
+    function createNeonSign(text, bg, fg, w, h) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 128;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.roundRect(8, 8, 496, 112, 16);
+      ctx.fill();
+      ctx.strokeStyle = fg;
+      ctx.lineWidth = 8;
+      ctx.stroke();
+      ctx.fillStyle = fg;
+      ctx.font = '900 38px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, 256, 66);
+      const tex = new THREE.CanvasTexture(canvas);
+      const mesh = new THREE.Mesh(
+        new THREE.BoxGeometry(w, h, 0.14),
+        new THREE.MeshBasicMaterial({ map: tex })
+      );
+      return mesh;
+    }
+
+    function createKpiWallBoard() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 640;
+      canvas.height = 380;
+      const ctx = canvas.getContext('2d');
+      const tex = new THREE.CanvasTexture(canvas);
+      threeCtx.kpiCanvas = canvas;
+      threeCtx.kpiTexture = tex;
+      drawKpiWallBoard();
+      const board = new THREE.Mesh(
+        new THREE.BoxGeometry(3.8, 2.25, 0.14),
+        new THREE.MeshBasicMaterial({ map: tex })
+      );
+      return board;
+    }
+
+    function drawKpiWallBoard() {
+      const canvas = threeCtx.kpiCanvas;
+      const tex = threeCtx.kpiTexture;
+      if (!canvas || !tex) return;
+      const ctx = canvas.getContext('2d');
+      const d = state.data;
+
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, 640, 380);
+      ctx.strokeStyle = '#B9FF66';
+      ctx.lineWidth = 8;
+      ctx.strokeRect(8, 8, 624, 364);
+
+      ctx.fillStyle = '#B9FF66';
+      ctx.font = '800 24px sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText('PAPAN KPI · TABLE & CABINET', 28, 46);
+
+      if (!d) {
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '600 22px monospace';
+        ctx.fillText('Menyinkronkan data GAS...', 28, 120);
+        tex.needsUpdate = true;
+        return;
+      }
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 36px monospace';
+      ctx.fillText(formatIDR(d.kpi.mtd, true), 28, 102);
+
+      ctx.fillStyle = '#FFE600';
+      ctx.font = '700 22px monospace';
+      ctx.fillText('Target: ' + formatIDR(d.kpi.target, true) + ' (' + d.kpi.pctMtd.toFixed(1) + '%)', 330, 102);
+
+      ctx.fillStyle = d.kpi.growthLyPct >= 0 ? '#4ade80' : '#f87171';
+      ctx.font = '700 20px monospace';
+      ctx.fillText('LY ' + formatSignedPct(d.kpi.growthLyPct) + '   LM ' + formatSignedPct(d.kpi.growthLmPct), 28, 138);
+
+      // Mini bars BB01..BB05
+      const maxVal = Math.max(1, ...d.commodities.map(c => c.currentValue));
+      d.commodities.forEach((c, idx) => {
+        const y = 175 + idx * 38;
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '700 18px monospace';
+        ctx.fillText(c.code, 28, y + 16);
+
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(95, y, 360, 22);
+
+        const bw = Math.max(8, Math.round((c.currentValue / maxVal) * 360));
+        ctx.fillStyle = idx % 2 === 0 ? '#B9FF66' : '#38bdf8';
+        ctx.fillRect(95, y, bw, 22);
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '700 17px monospace';
+        ctx.fillText(formatIDR(c.currentValue, true), 470, y + 16);
+      });
+
+      tex.needsUpdate = true;
+    }
+
+    function createPosterMesh(urls, fallbackTitle, fallbackSub, fallbackBg) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 320;
+      canvas.height = 460;
+      const ctx = canvas.getContext('2d');
+
+      const grad = ctx.createLinearGradient(0, 0, 0, 460);
+      grad.addColorStop(0, '#0f172a');
+      grad.addColorStop(1, fallbackBg);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 320, 460);
+      ctx.strokeStyle = '#FFE600';
+      ctx.lineWidth = 10;
+      ctx.strokeRect(10, 10, 300, 440);
+      ctx.fillStyle = '#FFE600';
+      ctx.font = '900 30px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(fallbackTitle, 160, 110);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '700 18px sans-serif';
+      ctx.fillText(fallbackSub, 160, 390);
+
+      const tex = new THREE.CanvasTexture(canvas);
+      const mat = new THREE.MeshBasicMaterial({ map: tex });
+      const frame = new THREE.Group();
+
+      const backing = new THREE.Mesh(
+        new THREE.BoxGeometry(1.75, 2.45, 0.1),
+        new THREE.MeshStandardMaterial({ color: 0x09090b, roughness: 0.4 })
+      );
+      const art = new THREE.Mesh(new THREE.PlaneGeometry(1.58, 2.28), mat);
+      art.position.z = 0.055;
+      frame.add(backing, art);
+
+      // Coba muat gambar poster lokal jika ada
+      const loader = new THREE.TextureLoader();
+      let idx = 0;
+      const tryNext = () => {
+        if (idx >= urls.length) return;
+        loader.load(
+          urls[idx],
+          loadedTex => {
+            mat.map = loadedTex;
+            mat.needsUpdate = true;
+          },
+          undefined,
+          () => {
+            idx++;
+            tryNext();
+          }
+        );
+      };
+      tryNext();
+      return frame;
+    }
+
+    function buildAnimeCharacter(cfg) {
+      const root = new THREE.Group();
+      root.position.set(cfg.pos[0], 0, cfg.pos[2]);
+      root.rotation.y = cfg.rotY || 0;
+
+      const skin = new THREE.MeshStandardMaterial({ color: 0xffd7b5, roughness: 0.6 });
+      const darkOutline = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.7 });
+
+      // Platform lingkaran menyala di lantai (vibes Nike/Adidas interactive floor pad)
+      const pad = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.62, 0.66, 0.06, 28),
+        new THREE.MeshBasicMaterial({ color: cfg.accent })
+      );
+      pad.position.y = 0.03;
+      const padInner = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.50, 0.50, 0.07, 28),
+        new THREE.MeshStandardMaterial({ color: 0x111827 })
+      );
+      padInner.position.y = 0.035;
+      root.add(pad, padInner);
+
+      const bodyGroup = new THREE.Group();
+      root.add(bodyGroup);
+
+      // Sepatu sneaker detail
+      const shoeMat = new THREE.MeshStandardMaterial({ color: cfg.id === 'gon' ? 0xdc2626 : cfg.id === 'luffy' ? 0xd97706 : 0xf8fafc });
+      const soleMat = new THREE.MeshStandardMaterial({ color: 0xffffff });
+      [-0.15, 0.15].forEach(lx => {
+        const sole = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.07, 0.34), soleMat);
+        sole.position.set(lx, 0.09, 0.04);
+        const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.21, 0.13, 0.31), shoeMat);
+        shoe.position.set(lx, 0.18, 0.03);
+        bodyGroup.add(sole, shoe);
+      });
+
+      // Kaki & Celana sesuai karakter
+      const legColors = {
+        killua: 0x1e293b,
+        gon: 0x15803d,
+        kurapika: 0xf8fafc,
+        leorio: 0x1e3a8a,
+        luffy: 0x2563eb,
+        zoro: 0x14532d,
+        sanji: 0x09090b
+      };
+      const legMat = new THREE.MeshStandardMaterial({ color: legColors[cfg.id] || 0x1e293b });
+      const legH = cfg.id === 'leorio' || cfg.id === 'sanji' ? 0.78 : 0.68;
+      [-0.15, 0.15].forEach(lx => {
+        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.20, legH, 0.22), legMat);
+        leg.position.set(lx, 0.22 + legH / 2, 0);
+        bodyGroup.add(leg);
+      });
+
+      // Torso / Outfit khas
+      const torsoY = 0.22 + legH;
+      const shirtColors = {
+        killua: 0x93c5fd,   // Kemeja biru muda + dalaman gelap
+        gon: 0x16a34a,      // Jaket hijau khas Gon
+        kurapika: 0x1d4ed8, // Tabard biru Kurta + trim emas
+        leorio: 0x1e3a8a,   // Jas biru tua Leorio
+        luffy: 0xdc2626,    // Vest merah + selempang kuning
+        zoro: 0x166534,     // Haramaki + jubah hijau Zoro
+        sanji: 0x09090b     // Setelan jas hitam Sanji
+      };
+      const torsoMat = new THREE.MeshStandardMaterial({ color: shirtColors[cfg.id] || 0x3b82f6 });
+      const torsoH = cfg.id === 'leorio' || cfg.id === 'sanji' ? 0.90 : 0.78;
+      const torso = new THREE.Mesh(new THREE.BoxGeometry(0.62, torsoH, 0.34), torsoMat);
+      torso.position.set(0, torsoY + torsoH / 2, 0);
+      bodyGroup.add(torso);
+
+      // Detail outfit spesifik
+      if (cfg.id === 'kurapika') {
+        const trim = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.10, 0.37), new THREE.MeshStandardMaterial({ color: 0xfacc15 }));
+        trim.position.set(0, torsoY + 0.18, 0);
+        const inner = new THREE.Mesh(new THREE.BoxGeometry(0.26, torsoH * 0.85, 0.36), new THREE.MeshStandardMaterial({ color: 0xffffff }));
+        inner.position.set(0, torsoY + torsoH / 2, 0.01);
+        bodyGroup.add(trim, inner);
+      } else if (cfg.id === 'luffy') {
+        const sash = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.14, 0.37), new THREE.MeshStandardMaterial({ color: 0xfacc15 }));
+        sash.position.set(0, torsoY + 0.08, 0);
+        const chest = new THREE.Mesh(new THREE.BoxGeometry(0.22, torsoH * 0.85, 0.36), skin);
+        chest.position.set(0, torsoY + torsoH / 2, 0.01);
+        bodyGroup.add(sash, chest);
+      } else if (cfg.id === 'zoro') {
+        const haramaki = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.22, 0.37), new THREE.MeshStandardMaterial({ color: 0x84cc16 }));
+        haramaki.position.set(0, torsoY + 0.14, 0);
+        // 3 Katana di pinggang
+        [-0.06, 0, 0.06].forEach((offset, i) => {
+          const katana = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.25, 0.06), darkOutline);
+          katana.position.set(-0.38, torsoY + 0.25 + i * 0.05, 0.08);
+          katana.rotation.z = 0.72;
+          bodyGroup.add(katana);
+        });
+        bodyGroup.add(haramaki);
+      } else if (cfg.id === 'leorio' || cfg.id === 'sanji') {
+        const shirtFront = new THREE.Mesh(new THREE.BoxGeometry(0.22, torsoH * 0.78, 0.36), new THREE.MeshStandardMaterial({ color: 0xffffff }));
+        shirtFront.position.set(0, torsoY + torsoH * 0.52, 0.01);
+        const tie = new THREE.Mesh(new THREE.BoxGeometry(0.07, torsoH * 0.62, 0.37), new THREE.MeshStandardMaterial({ color: cfg.id === 'sanji' ? 0x38bdf8 : 0x1e293b }));
+        tie.position.set(0, torsoY + torsoH * 0.50, 0.02);
+        bodyGroup.add(shirtFront, tie);
+      }
+
+      // Lengan kiri & kanan
+      [-0.41, 0.41].forEach(ax => {
+        const arm = new THREE.Mesh(new THREE.BoxGeometry(0.16, torsoH * 0.82, 0.18), torsoMat);
+        arm.position.set(ax, torsoY + torsoH * 0.48, 0);
+        const hand = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.15, 0.16), skin);
+        hand.position.set(ax, torsoY + 0.06, 0);
+        bodyGroup.add(arm, hand);
+      });
+
+      // Kepala
+      const headY = torsoY + torsoH + 0.28;
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.52, 0.48), skin);
+      head.position.set(0, headY, 0);
+      bodyGroup.add(head);
+
+      // Mata
+      [-0.12, 0.12].forEach(ex => {
+        const eye = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.09, 0.04), darkOutline);
+        eye.position.set(ex, headY - 0.02, 0.24);
+        bodyGroup.add(eye);
+      });
+
+      // Rambut & Aksesori Kepala Khas
+      if (cfg.id === 'killua') {
+        const hairMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9 });
+        const baseHair = new THREE.Mesh(new THREE.BoxGeometry(0.60, 0.26, 0.56), hairMat);
+        baseHair.position.set(0, headY + 0.25, -0.02);
+        bodyGroup.add(baseHair);
+        for (let s = -2; s <= 2; s++) {
+          const spike = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.28, 5), hairMat);
+          spike.position.set(s * 0.12, headY + 0.42, 0);
+          spike.rotation.z = -s * 0.22;
+          bodyGroup.add(spike);
+        }
+      } else if (cfg.id === 'gon') {
+        const hairMat = new THREE.MeshStandardMaterial({ color: 0x064e3b });
+        const crown = new THREE.Mesh(new THREE.ConeGeometry(0.36, 0.58, 7), hairMat);
+        crown.position.set(0, headY + 0.48, -0.02);
+        bodyGroup.add(crown);
+      } else if (cfg.id === 'kurapika') {
+        const hairMat = new THREE.MeshStandardMaterial({ color: 0xfacc15 });
+        const bob = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.34, 0.54), hairMat);
+        bob.position.set(0, headY + 0.16, -0.03);
+        bodyGroup.add(bob);
+      } else if (cfg.id === 'leorio') {
+        const hairMat = new THREE.MeshStandardMaterial({ color: 0x09090b });
+        const tallHair = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.34, 0.48), hairMat);
+        tallHair.position.set(0, headY + 0.32, -0.02);
+        // Kacamata bulat hitam Leorio
+        [-0.12, 0.12].forEach(gx => {
+          const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.04, 16), darkOutline);
+          glass.rotation.x = Math.PI / 2;
+          glass.position.set(gx, headY, 0.25);
+          bodyGroup.add(glass);
+        });
+        bodyGroup.add(tallHair);
+      } else if (cfg.id === 'luffy') {
+        const hair = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.22, 0.52), darkOutline);
+        hair.position.set(0, headY + 0.18, -0.02);
+        // Topi jerami + pita merah
+        const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.56, 0.05, 24), new THREE.MeshStandardMaterial({ color: 0xfacc15 }));
+        brim.position.set(0, headY + 0.26, -0.02);
+        const ribbon = new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.33, 0.07, 24), new THREE.MeshStandardMaterial({ color: 0xdc2626 }));
+        ribbon.position.set(0, headY + 0.31, -0.02);
+        const topHat = new THREE.Mesh(new THREE.CylinderGeometry(0.29, 0.32, 0.18, 24), new THREE.MeshStandardMaterial({ color: 0xfacc15 }));
+        topHat.position.set(0, headY + 0.40, -0.02);
+        bodyGroup.add(hair, brim, ribbon, topHat);
+      } else if (cfg.id === 'zoro') {
+        const hairMat = new THREE.MeshStandardMaterial({ color: 0x16a34a });
+        const hair = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.26, 0.52), hairMat);
+        hair.position.set(0, headY + 0.24, -0.02);
+        bodyGroup.add(hair);
+      } else if (cfg.id === 'sanji') {
+        const hairMat = new THREE.MeshStandardMaterial({ color: 0xfacc15 });
+        const hair = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.30, 0.54), hairMat);
+        hair.position.set(-0.03, headY + 0.20, 0.02);
+        bodyGroup.add(hair);
+      }
+
+      // Floating badge status di atas karakter
+      const badge = createAgentBadgeSprite(cfg.name, 'Syncing...', cfg.accent);
+      badge.position.set(0, headY + 1.05, 0);
+      root.add(badge);
+
+      // Hitbox untuk tap/klik
+      const hit = new THREE.Mesh(
+        new THREE.BoxGeometry(1.15, headY + 0.8, 1.15),
+        new THREE.MeshBasicMaterial({ visible: false })
+      );
+      hit.position.set(0, (headY + 0.8) / 2, 0);
+      hit.userData = { actor: cfg };
+      root.add(hit);
+      threeCtx.hitMeshes.push(hit);
+
+      threeCtx.actors.set(cfg.id, { root, bodyGroup, pad, badge, cfg, phase: Math.random() * Math.PI * 2 });
+      return root;
+    }
+
+    function buildFlagshipStoreArchitecture(scene) {
+      // Lantai polished concrete ala Nike / Adidas Flagship Store
+      const floor = new THREE.Mesh(
+        new THREE.BoxGeometry(13.2, 0.3, 10.6),
+        new THREE.MeshStandardMaterial({ color: 0xd6d3cd, roughness: 0.35, metalness: 0.08 })
+      );
+      floor.position.set(0, -0.15, 0);
+      scene.add(floor);
+
+      // Grid ubin halus di lantai
+      const grid = new THREE.GridHelper(12, 12, 0x94a3b8, 0xcbd5e1);
+      grid.position.y = 0.01;
+      scene.add(grid);
+
+      // Dinding Kiri & Belakang Industrial Dark Slate
+      const wallMat = new THREE.MeshStandardMaterial({ color: 0x262b36, roughness: 0.65 });
+      const backWall = new THREE.Mesh(new THREE.BoxGeometry(13.2, 4.6, 0.3), wallMat);
+      backWall.position.set(0, 2.3, -5.3);
+      const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.3, 4.6, 10.6), wallMat);
+      leftWall.position.set(-6.6, 2.3, 0);
+      scene.add(backWall, leftWall);
+
+      // Neon Top Header Signs (Vibes Flagship Store)
+      const signLeft = createNeonSign('TABLE & CABINET PULSE', '#09090b', '#B9FF66', 4.4, 0.85);
+      signLeft.rotation.y = Math.PI / 2;
+      signLeft.position.set(-6.4, 3.95, -1.8);
+
+      const signBack1 = createNeonSign('BB01 - BB05 FLAGSHIP', '#09090b', '#B9FF66', 4.2, 0.85);
+      signBack1.position.set(-2.6, 3.95, -5.1);
+
+      const signBack2 = createNeonSign('SMT CREW ZONE', '#09090b', '#FFE600', 3.4, 0.85);
+      signBack2.position.set(3.8, 3.95, -5.1);
+      scene.add(signLeft, signBack1, signBack2);
+
+      // Wall Sneaker Display (Nike/Adidas vibe di dinding kiri)
+      const shelfMat = new THREE.MeshStandardMaterial({ color: 0x0f172a });
+      const sneakerColors = [0xef4444, 0x3b82f6, 0xB9FF66, 0xfacc15, 0xffffff, 0x10b981];
+      for (let row = 0; row < 4; row++) {
+        const shelf = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.08, 3.2), shelfMat);
+        shelf.position.set(-6.22, 0.9 + row * 0.68, -2.5);
+        scene.add(shelf);
+        for (let col = 0; col < 4; col++) {
+          const shoeBox = new THREE.Mesh(
+            new THREE.BoxGeometry(0.28, 0.16, 0.44),
+            new THREE.MeshStandardMaterial({ color: sneakerColors[(row + col) % sneakerColors.length] })
+          );
+          shoeBox.position.set(-6.18, 1.02 + row * 0.68, -3.6 + col * 0.75);
+          scene.add(shoeBox);
+        }
+      }
+
+      // 2 Poster Hunter x Hunter di dinding belakang
+      const poster1 = createPosterMesh(
+        ['./poster1.jpg', './1001263311.jpg'],
+        'HUNTER x HUNTER',
+        'GON · KILLUA · KURAPIKA · LEORIO',
+        '#1d4ed8'
+      );
+      poster1.position.set(-3.4, 2.0, -5.1);
+
+      const poster2 = createPosterMesh(
+        ['./poster2.jpg', './1001263310.jpg'],
+        'H×H SQUAD',
+        'TABLE & CABINET EDITION',
+        '#0f766e'
+      );
+      poster2.position.set(-1.3, 2.0, -5.1);
+      scene.add(poster1, poster2);
+
+      // Papan KPI Live di dinding kanan belakang
+      const kpiBoard = createKpiWallBoard();
+      kpiBoard.position.set(2.3, 2.0, -5.1);
+      scene.add(kpiBoard);
+
+      // Apparel Racks (Gantungan Baju ala Nike/Adidas Store)
+      const metalMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.6, roughness: 0.3 });
+      const hangerColors = [0x1e293b, 0x334155, 0xf8fafc, 0x16a34a, 0x2563eb, 0xfacc15];
+      const buildRack = (rx, rz, rotY) => {
+        const rack = new THREE.Group();
+        rack.position.set(rx, 0, rz);
+        rack.rotation.y = rotY;
+        const postL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.85, 0.08), metalMat);
+        postL.position.set(-1.15, 0.925, 0);
+        const postR = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.85, 0.08), metalMat);
+        postR.position.set(1.15, 0.925, 0);
+        const topBar = new THREE.Mesh(new THREE.BoxGeometry(2.38, 0.08, 0.08), metalMat);
+        topBar.position.set(0, 1.85, 0);
+        const accentBar = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.14, 0.1), new THREE.MeshBasicMaterial({ color: 0xFFE600 }));
+        accentBar.position.set(0, 1.96, 0);
+        rack.add(postL, postR, topBar, accentBar);
+
+        for (let i = 0; i < 7; i++) {
+          const cloth = new THREE.Mesh(
+            new THREE.BoxGeometry(0.22, 0.85, 0.45),
+            new THREE.MeshStandardMaterial({ color: hangerColors[i % hangerColors.length] })
+          );
+          cloth.position.set(-0.9 + i * 0.3, 1.32, 0);
+          rack.add(cloth);
+        }
+        scene.add(rack);
+      };
+      buildRack(-0.3, -3.2, 0);
+      buildRack(1.2, 0.4, Math.PI / 2);
+
+      // Center Display Table (Meja lipatan apparel & sneaker)
+      const table = new THREE.Group();
+      table.position.set(-2.9, 0, 1.4);
+      const top = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.12, 1.35), new THREE.MeshStandardMaterial({ color: 0xb45309 }));
+      top.position.y = 0.78;
+      table.add(top);
+      [[-1.1, -0.55], [1.1, -0.55], [-1.1, 0.55], [1.1, 0.55]].forEach(([lx, lz]) => {
+        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.78, 0.1), metalMat);
+        leg.position.set(lx, 0.39, lz);
+        table.add(leg);
+      });
+      // Tumpukan baju & display di atas meja
+      [0x0f172a, 0xB9FF66, 0x3b82f6].forEach((c, i) => {
+        const stack = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.18, 0.45), new THREE.MeshStandardMaterial({ color: c }));
+        stack.position.set(-0.65 + i * 0.65, 0.93, -0.2);
+        table.add(stack);
+      });
+      scene.add(table);
+
+      // Kasir / SMT Counter Desk
+      const counter = new THREE.Group();
+      counter.position.set(3.6, 0, 2.8);
+      counter.rotation.y = -0.35;
+      const desk = new THREE.Mesh(new THREE.BoxGeometry(2.7, 0.98, 1.15), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
+      desk.position.y = 0.49;
+      const trimNeon = new THREE.Mesh(new THREE.BoxGeometry(2.74, 0.08, 1.18), new THREE.MeshBasicMaterial({ color: 0xB9FF66 }));
+      trimNeon.position.y = 0.96;
+      const monitor = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.42, 0.08), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+      monitor.position.set(-0.4, 1.28, 0);
+      counter.add(desk, trimNeon, monitor);
+      scene.add(counter);
+    }
+
+    function setStoreCameraPreset(preset) {
+      state.storePreset = preset;
+      if (!threeCtx.camera || !threeCtx.controls) return;
+      if (preset === 'iso') {
+        threeCtx.camera.position.set(14.5, 13.5, 14.5);
+        threeCtx.controls.target.set(0, 1.1, 0);
+      } else if (preset === 'front') {
+        threeCtx.camera.position.set(0, 9.5, 18);
+        threeCtx.controls.target.set(0, 1.3, -1);
+      } else if (preset === 'smt') {
+        threeCtx.camera.position.set(11, 9.5, 12);
+        threeCtx.controls.target.set(2.2, 1.0, 2.2);
+      }
+      threeCtx.camera.updateProjectionMatrix();
+      threeCtx.controls.update();
+    }
+
+    function toggleStoreLabels() {
+      state.showLabels = !state.showLabels;
+      threeCtx.actors.forEach(a => {
+        if (a.badge) a.badge.visible = state.showLabels;
+      });
+      renderStore3DTab();
+    }
+
+    function toggleStoreRotate() {
+      state.autoRotate = !state.autoRotate;
+      if (threeCtx.controls) threeCtx.controls.autoRotate = state.autoRotate;
+      renderStore3DTab();
+    }
+
+    function initOrResize3D() {
+      const host = document.getElementById('store-3d-host');
+      const canvas = document.getElementById('store-3d-canvas');
+      if (!host || !canvas) return;
+
+      if (typeof THREE === 'undefined') {
+        threeCtx.errorMsg = 'Library Three.js gagal dimuat dari CDN. Periksa koneksi internet lalu tekan Sync.';
+        const errEl = document.getElementById('store-3d-fallback');
+        if (errEl) {
+          errEl.textContent = threeCtx.errorMsg;
+          errEl.classList.remove('hidden');
+        }
+        return;
+      }
+
+      const w = host.clientWidth || 640;
+      const h = host.clientHeight || 420;
+      const aspect = w / h;
+      const frustum = 12.2;
+
+      if (!threeCtx.renderer) {
+        try {
+          const scene = new THREE.Scene();
+          scene.background = new THREE.Color(state.dark ? 0x111318 : 0xe7e2d8);
+
+          const camera = new THREE.OrthographicCamera(
+            (-frustum * aspect) / 2,
+            (frustum * aspect) / 2,
+            frustum / 2,
+            (-frustum) / 2,
+            0.1,
+            100
+          );
+          camera.position.set(14.5, 13.5, 14.5);
+          camera.lookAt(0, 1.1, 0);
+
+          const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+          renderer.setSize(w, h);
+
+          // Lights
+          const hemi = new THREE.HemisphereLight(0xffffff, 0x334155, 1.1);
+          scene.add(hemi);
+          const dir = new THREE.DirectionalLight(0xffffff, 0.95);
+          dir.position.set(12, 20, 14);
+          scene.add(dir);
+          const spotNeon = new THREE.PointLight(0xb9ff66, 0.7, 18);
+          spotNeon.position.set(-2, 4.2, -1);
+          scene.add(spotNeon);
+
+          threeCtx.scene = scene;
+          threeCtx.camera = camera;
+          threeCtx.renderer = renderer;
+          threeCtx.clock = new THREE.Clock();
+          threeCtx.raycaster = new THREE.Raycaster();
+          threeCtx.pointer = new THREE.Vector2();
+
+          if (THREE.OrbitControls) {
+            const controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.08;
+            controls.target.set(0, 1.1, 0);
+            controls.maxPolarAngle = Math.PI / 2.15;
+            controls.minZoom = 0.65;
+            controls.maxZoom = 2.4;
+            controls.autoRotate = state.autoRotate;
+            controls.autoRotateSpeed = 1.2;
+            threeCtx.controls = controls;
+          }
+
+          buildFlagshipStoreArchitecture(scene);
+          [...HXH_AGENTS, ...SMT_AGENTS].forEach(cfg => {
+            scene.add(buildAnimeCharacter(cfg));
+          });
+
+          // Tap/Click karakter di 3D Store
+          let downX = 0, downY = 0;
+          renderer.domElement.addEventListener('pointerdown', e => {
+            downX = e.clientX;
+            downY = e.clientY;
+          });
+          renderer.domElement.addEventListener('pointerup', e => {
+            if (Math.hypot(e.clientX - downX, e.clientY - downY) > 10) return;
+            const rect = renderer.domElement.getBoundingClientRect();
+            threeCtx.pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+            threeCtx.pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+            threeCtx.raycaster.setFromCamera(threeCtx.pointer, threeCtx.camera);
+            const hits = threeCtx.raycaster.intersectObjects(threeCtx.hitMeshes, false);
+            if (hits.length > 0) {
+              state.selectedActor = hits[0].object.userData.actor;
+              highlightSelectedActor();
+              renderStore3DTab();
+            }
+          });
+
+          window.addEventListener('resize', () => {
+            const c = document.getElementById('store-3d-host');
+            if (!c || !threeCtx.renderer || !threeCtx.camera) return;
+            const nw = c.clientWidth || 640;
+            const nh = c.clientHeight || 420;
+            const asp = nw / nh;
+            threeCtx.camera.left = (-frustum * asp) / 2;
+            threeCtx.camera.right = (frustum * asp) / 2;
+            threeCtx.camera.top = frustum / 2;
+            threeCtx.camera.bottom = -frustum / 2;
+            threeCtx.camera.updateProjectionMatrix();
+            threeCtx.renderer.setSize(nw, nh);
+          });
+
+          if (!threeCtx.animating) {
+            threeCtx.animating = true;
+            const loop = () => {
+              requestAnimationFrame(loop);
+              const t = threeCtx.clock ? threeCtx.clock.getElapsedTime() : 0;
+              // Animasi idle hidup (breathing + badge bobbing + pad pulse)
+              threeCtx.actors.forEach(a => {
+                const isSelected = state.selectedActor && state.selectedActor.id === a.cfg.id;
+                const amp = isSelected ? 0.09 : 0.035;
+                a.bodyGroup.position.y = Math.abs(Math.sin(t * 2.6 + a.phase)) * amp;
+                a.badge.position.y = 2.68 + Math.sin(t * 2.2 + a.phase) * 0.05;
+                const s = isSelected ? 1.18 + Math.sin(t * 5) * 0.06 : 1.0;
+                a.pad.scale.set(s, 1, s);
+              });
+              if (threeCtx.controls) threeCtx.controls.update();
+              if (threeCtx.renderer && threeCtx.scene && threeCtx.camera) {
+                threeCtx.renderer.render(threeCtx.scene, threeCtx.camera);
+              }
+            };
+            loop();
+          }
+        } catch (err) {
+          threeCtx.errorMsg = 'WebGL tidak aktif di browser ini: ' + (err && err.message ? err.message : String(err));
+          const errEl = document.getElementById('store-3d-fallback');
+          if (errEl) {
+            errEl.textContent = threeCtx.errorMsg;
+            errEl.classList.remove('hidden');
+          }
+        }
+      } else {
+        threeCtx.camera.left = (-frustum * aspect) / 2;
+        threeCtx.camera.right = (frustum * aspect) / 2;
+        threeCtx.camera.top = frustum / 2;
+        threeCtx.camera.bottom = -frustum / 2;
+        threeCtx.camera.updateProjectionMatrix();
+        threeCtx.renderer.setSize(w, h);
+      }
+    }
+
+    function highlightSelectedActor() {
+      threeCtx.actors.forEach(a => {
+        a.badge.visible = state.showLabels || (state.selectedActor && state.selectedActor.id === a.cfg.id);
+      });
+    }
+
+    function sync3DDataVisuals() {
+      if (!state.data) return;
+      drawKpiWallBoard();
+      const comMap = new Map(state.data.commodities.map(c => [c.code, c]));
+
+      HXH_AGENTS.forEach(cfg => {
+        const actor = threeCtx.actors.get(cfg.id);
+        if (!actor) return;
+        const val = cfg.codes.reduce((s, code) => s + (comMap.get(code)?.currentValue || 0), 0);
+        const qty = cfg.codes.reduce((s, code) => s + (comMap.get(code)?.currentQty || 0), 0);
+        updateAgentBadge(actor.badge, cfg.codes.join('+') + ' · ' + formatIDR(val, true) + ' (' + qty + ')');
+      });
+
+      const smt = state.data.smt;
+      SMT_AGENTS.forEach(cfg => {
+        const actor = threeCtx.actors.get(cfg.id);
+        if (!actor) return;
+        if (cfg.tier === 'STAR') {
+          updateAgentBadge(actor.badge, 'STAR: ' + smt.star + ' SMT (' + smt.starPct.toFixed(0) + '%)');
+        } else if (cfg.tier === 'AVERAGE') {
+          updateAgentBadge(actor.badge, 'AVG: ' + smt.average + ' SMT (' + smt.averagePct.toFixed(0) + '%)');
+        } else {
+          updateAgentBadge(actor.badge, 'POOR: ' + smt.poor + ' SMT (' + smt.poorPct.toFixed(0) + '%)');
+        }
+      });
+    }
+
+    function selectActorById(id) {
+      const found = [...HXH_AGENTS, ...SMT_AGENTS].find(x => x.id === id) || null;
+      state.selectedActor = found;
+      highlightSelectedActor();
+      renderStore3DTab();
+    }
+
+    function renderSelectedActorCard() {
+      if (!state.data) {
+        return '<div class="p-3 rounded-lg bg-[#F4F1EA] dark:bg-neutral-900 border-2 border-neutral-950 dark:border-neutral-700 text-xs font-bold">Menyinkronkan data dari Google Apps Script...</div>';
+      }
+      if (!state.selectedActor) {
+        return '<div class="p-3 rounded-lg bg-[#F4F1EA] dark:bg-neutral-900 border-2 border-neutral-950 dark:border-neutral-700 text-xs font-medium">Tap karakter di dalam 3D Store (<strong>Killua, Gon, Kurapika, Leorio</strong> untuk Komoditas atau <strong>Luffy, Zoro, Sanji</strong> untuk SMT) untuk melihat detail performa.</div>';
+      }
+      const act = state.selectedActor;
+      if (act.codes) {
+        const details = act.codes.map(code => {
+          const c = state.data.commodities.find(x => x.code === code);
+          return '<div class="flex flex-wrap justify-between items-center gap-2 py-1 border-t border-neutral-950/20 text-xs font-mono">' +
+            '<span class="font-extrabold">' + code + ' · ' + esc(c?.name || COM_NAMES[code]) + '</span>' +
+            '<span class="font-bold">' + formatIDR(c?.currentValue || 0) + ' (' + (c?.currentQty || 0) + ' pcs) · LY ' + formatSignedPct(c?.growthLyPct || 0) + '</span>' +
+          '</div>';
+        }).join('');
+        return '<div class="p-3.5 rounded-lg bg-[#B9FF66]/40 border-2 border-neutral-950 space-y-1.5">' +
+          '<div class="flex justify-between items-center"><span class="text-sm font-extrabold">' + esc(act.name) + ' — ' + esc(act.title) + '</span>' +
+          '<button onclick="state.selectedActor=null;renderStore3DTab()" class="text-xs font-extrabold underline cursor-pointer">Tutup</button></div>' +
+          details +
+        '</div>';
+      }
+
+      const smt = state.data.smt;
+      const members = smt.members.filter(m => m.category === act.tier).slice(0, 5);
+      const count = act.tier === 'STAR' ? smt.star : act.tier === 'AVERAGE' ? smt.average : smt.poor;
+      const pctVal = act.tier === 'STAR' ? smt.starPct : act.tier === 'AVERAGE' ? smt.averagePct : smt.poorPct;
+
+      return '<div class="p-3.5 rounded-lg bg-[#FFE600]/45 border-2 border-neutral-950 space-y-2">' +
+        '<div class="flex justify-between items-center"><span class="text-sm font-extrabold">' + esc(act.name) + ' — ' + esc(act.title) + '</span>' +
+        '<button onclick="state.selectedActor=null;renderStore3DTab()" class="text-xs font-extrabold underline cursor-pointer">Tutup</button></div>' +
+        '<div class="text-xs font-mono font-extrabold">Kategori ' + act.tier + ': ' + count + ' dari ' + smt.total + ' SMT (' + pctVal.toFixed(1) + '%)</div>' +
+        (members.length ? '<div class="text-xs space-y-1 pt-1 border-t border-neutral-950/20">' +
+          members.map(m => '<div class="flex justify-between font-mono"><span>' + esc(m.name) + '</span><span class="font-bold">' + formatIDR(m.sales, true) + ' (' + m.achPct.toFixed(1) + '%)</span></div>').join('') +
+        '</div>' : '') +
+      '</div>';
+    }
+
+    function renderStore3DTab() {
+      const d = state.data;
+      const k = d?.kpi || { mtd: 0, target: 0, pctMtd: 0, growthLyPct: 0, growthLmPct: 0 };
+
+      document.getElementById('tab-store3d').innerHTML = `
+        <div class="brutal-card rounded-xl bg-white dark:bg-[#1A1A1A] overflow-hidden">
+          <div class="px-4 py-2.5 bg-[#B9FF66] text-neutral-950 border-b-2 border-neutral-950 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 text-xs sm:text-sm font-extrabold">
+              ${logoSvg('w-5 h-5')}
+              <span>3D Flagship Store · Killua, Gon, Kurapika, Leorio + SMT</span>
+            </div>
+            <span class="text-xs font-mono font-extrabold">${esc(d?.periodLabel || 'November 2026')}</span>
+          </div>
+
+          <!-- 3D Viewport -->
+          <div id="store-3d-host" class="relative w-full h-[380px] sm:h-[470px] bg-[#111318]">
+            <canvas id="store-3d-canvas"></canvas>
+            <div id="store-3d-fallback" class="hidden absolute inset-0 flex items-center justify-center p-6 text-center text-xs font-bold text-white bg-neutral-900/90"></div>
+
+            <!-- Floating Camera & View Controls -->
+            <div class="absolute top-3 left-3 flex flex-wrap gap-1.5 z-10">
+              <button onclick="setStoreCameraPreset('iso')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold border-2 border-neutral-950 bg-[#B9FF66] text-neutral-950 shadow-[2px_2px_0px_0px_#0a0a0a] cursor-pointer">Isometrik</button>
+              <button onclick="setStoreCameraPreset('front')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold border-2 border-neutral-950 bg-white text-neutral-950 shadow-[2px_2px_0px_0px_#0a0a0a] cursor-pointer">Depan</button>
+              <button onclick="setStoreCameraPreset('smt')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold border-2 border-neutral-950 bg-[#FFE600] text-neutral-950 shadow-[2px_2px_0px_0px_#0a0a0a] cursor-pointer">Zona SMT</button>
+            </div>
+
+            <div class="absolute top-3 right-3 flex gap-1.5 z-10">
+              <button onclick="toggleStoreLabels()" class="px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold border-2 border-neutral-950 ${state.showLabels ? 'bg-neutral-950 text-[#B9FF66]' : 'bg-white text-neutral-950'} cursor-pointer">Label</button>
+              <button onclick="toggleStoreRotate()" class="px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold border-2 border-neutral-950 ${state.autoRotate ? 'bg-[#B9FF66] text-neutral-950' : 'bg-white text-neutral-950'} cursor-pointer">Putar</button>
+            </div>
+          </div>
+
+          <!-- Quick Character Selector Pills -->
+          <div class="p-3.5 border-t-2 border-neutral-950 dark:border-neutral-700 space-y-3">
+            <div class="flex items-center gap-1.5 overflow-x-auto pb-1">
+              <span class="text-[11px] font-extrabold uppercase text-neutral-500 shrink-0 mr-1">Komoditas:</span>
+              ${HXH_AGENTS.map(a => `<button onclick="selectActorById('${a.id}')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold border-2 border-neutral-950 shrink-0 cursor-pointer ${state.selectedActor?.id === a.id ? 'bg-[#B9FF66] text-neutral-950' : 'bg-white dark:bg-neutral-900'}">${a.name} (${a.codes.join('/')})</button>`).join('')}
+              <span class="text-[11px] font-extrabold uppercase text-neutral-500 shrink-0 ml-2 mr-1">SMT:</span>
+              ${SMT_AGENTS.map(a => `<button onclick="selectActorById('${a.id}')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold border-2 border-neutral-950 shrink-0 cursor-pointer ${state.selectedActor?.id === a.id ? 'bg-[#FFE600] text-neutral-950' : 'bg-white dark:bg-neutral-900'}">${a.name}</button>`).join('')}
+            </div>
+
+            ${renderSelectedActorCard()}
+          </div>
+        </div>
+
+        <!-- Compact Live KPI Strip -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="brutal-card rounded-xl bg-white dark:bg-[#1A1A1A] p-4">
+            <div class="text-xs font-bold text-neutral-500">MTD Sales Dept</div>
+            <div class="mt-1 text-xl font-extrabold font-mono tabular-nums">${formatIDR(k.mtd)}</div>
+            <div class="mt-1 text-xs font-mono font-bold">Target ${formatIDR(k.target, true)} (${(k.pctMtd || 0).toFixed(1)}%)</div>
+          </div>
+          <div class="brutal-card rounded-xl bg-white dark:bg-[#1A1A1A] p-4">
+            <div class="text-xs font-bold text-neutral-500">Growth LY &amp; LM</div>
+            <div class="mt-1 text-xl font-extrabold font-mono tabular-nums ${k.growthLyPct >= 0 ? 'text-emerald-700 dark:text-[#B9FF66]' : 'text-rose-700 dark:text-[#FF6B6B]'}">LY ${formatSignedPct(k.growthLyPct)}</div>
+            <div class="mt-1 text-xs font-mono font-bold">LM ${formatSignedPct(k.growthLmPct)}</div>
+          </div>
+          <div class="brutal-card rounded-xl bg-[#FFE600] text-neutral-950 p-4 flex items-center justify-between">
+            <div>
+              <div class="text-xs font-extrabold">SMT Crew (Luffy · Zoro · Sanji)</div>
+              <div class="mt-1 text-base font-extrabold font-mono">Star ${d?.smt?.star ?? 0} · Avg ${d?.smt?.average ?? 0} · Poor ${d?.smt?.poor ?? 0}</div>
+            </div>
+            <button onclick="switchTab('whatsapp')" class="brutal-btn px-3 py-2 rounded-lg bg-[#B9FF66] text-neutral-950 text-xs font-extrabold cursor-pointer">Laporan WA</button>
+          </div>
+        </div>
+      `;
+
+      initOrResize3D();
+      sync3DDataVisuals();
+    }
+
+    function loadData() {
+      const btnD = document.getElementById('sync-label-desktop');
+      const btnM = document.getElementById('sync-label-mobile');
+      if (btnD) btnD.textContent = 'Menyinkronkan...';
+      if (btnM) btnM.textContent = '...';
+      document.getElementById('error-box').classList.add('hidden');
+
+      const onSuccess = function(res) {
+        if (btnD) btnD.textContent = 'Sync Data';
+        if (btnM) btnM.textContent = 'Sync';
+        if (!res || res.status === 'error') {
+          showError((res && res.message) || 'Gagal memuat data.');
+          return;
+        }
+        state.data = parsePayload(res);
+        const curMonth = state.data.monthlyYtd.find(m => m.month.toLowerCase() === state.data.activeMonthName.toLowerCase());
+        if (curMonth) state.selectedMonthIndex = curMonth.monthIndex;
+        state.waOverrides.monthLabel = state.data.periodLabel;
+        state.waOverrides.smtTotalLabel = String(state.data.smt.total || 32);
+        if (!state.waOverrides.actionPlan2) {
+          state.waOverrides.actionPlan2 = state.data.autoSummary.recommendedActionPlan;
+        }
+        renderAll();
+      };
+
+      const onError = function(err) {
+        if (btnD) btnD.textContent = 'Sync Data';
+        if (btnM) btnM.textContent = 'Sync';
+        showError(err && err.message ? err.message : String(err));
+      };
+
+      if (window.google && google.script && google.script.run) {
+        google.script.run.withSuccessHandler(onSuccess).withFailureHandler(onError).getDashboardData();
+      } else {
+        fetch(GAS_EXEC_URL + '?mode=api')
+          .then(r => r.json())
+          .then(onSuccess)
+          .catch(onError);
+      }
+    }
+
+    function showError(msg) {
+      document.getElementById('error-text').textContent = msg;
+      document.getElementById('error-box').classList.remove('hidden');
+    }
+
+    function renderAll() {
+      renderStore3DTab();
+      if (!state.data) return;
+      renderOverview();
+      renderCommodity();
+      renderWhatsApp();
+    }
+
+    function renderOverview() {
+      const d = state.data;
+      const mRow = d.monthlyYtd.find(m => m.monthIndex === state.selectedMonthIndex) || d.monthlyYtd[d.monthlyYtd.length - 1];
+      const isCur = mRow && mRow.month.toLowerCase() === d.activeMonthName.toLowerCase();
+      const prevRow = mRow ? d.monthlyYtd.find(m => m.monthIndex === mRow.monthIndex - 1) : null;
+
+      const k = isCur ? {
+        label: d.periodLabel, target: d.kpi.target, mtd: d.kpi.mtd, pctMtd: d.kpi.pctMtd,
+        shouldBeMtd: d.kpi.shouldBeMtd, gapValue: d.kpi.gapValue, gapPct: d.kpi.gapPct,
+        growthLyPct: d.kpi.growthLyPct, growthLyValue: d.kpi.growthLyValue,
+        growthLmPct: d.kpi.growthLmPct, growthLmValue: d.kpi.growthLmValue,
+        productivity: d.kpi.productivity, productivityShouldBe: d.kpi.productivityShouldBe,
+        pace: d.standardPacePct
+      } : {
+        label: mRow.month + ' 2026', target: mRow.target2026, mtd: mRow.actual2026,
+        pctMtd: mRow.ach2026Pct || (mRow.target2026 > 0 ? (mRow.actual2026 / mRow.target2026)*100 : 0),
+        shouldBeMtd: mRow.target2026, gapValue: mRow.actual2026 - mRow.target2026,
+        gapPct: (mRow.ach2026Pct || 0) - 100,
+        growthLyPct: mRow.actual2025 > 0 ? ((mRow.actual2026 - mRow.actual2025)/mRow.actual2025)*100 : 0,
+        growthLyValue: mRow.actual2026 - mRow.actual2025,
+        growthLmPct: (prevRow && prevRow.actual2026 > 0) ? ((mRow.actual2026 - prevRow.actual2026)/prevRow.actual2026)*100 : 0,
+        growthLmValue: (prevRow && prevRow.actual2026 > 0) ? (mRow.actual2026 - prevRow.actual2026) : 0,
+        productivity: mRow.productivity || (mRow.squareMeter > 0 ? mRow.actual2026 / mRow.squareMeter : 0),
+        productivityShouldBe: mRow.squareMeter > 0 ? mRow.target2026 / mRow.squareMeter : 0,
+        pace: 100
+      };
+
+      const r = 54, circ = 2 * Math.PI * r;
+      const offset = circ * (1 - Math.max(0, Math.min(100, k.pctMtd)) / 100);
+      const paceClip = Math.max(0, Math.min(100, k.pace));
+      const prodRatio = k.productivityShouldBe > 0 ? Math.min(100, (k.productivity / k.productivityShouldBe) * 100) : 0;
+      const maxBar = Math.max(1, ...d.monthlyYtd.map(x => Math.max(x.target2026, x.actual2026)));
+      const smtMembers = state.smtFilter === 'ALL' ? d.smt.members : d.smt.members.filter(x => x.category === state.smtFilter);
+
+      document.getElementById('tab-overview').innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium text-neutral-600 dark:text-neutral-400">
+              <span>Dept Table &amp; Cabinet</span><span>·</span><span>${esc(k.label)}</span><span>·</span><span class="font-mono tabular-nums">${d.squareMeter} m²</span>
+            </div>
+            <h1 class="mt-1 text-2xl sm:text-4xl font-extrabold font-display tracking-tight text-neutral-950 dark:text-neutral-50">Pencapaian Sales Dept</h1>
+          </div>
+          <div class="flex items-center gap-2.5 shrink-0">
+            <button onclick="switchTab('whatsapp')" class="brutal-btn inline-flex items-center px-4 py-2 min-h-[40px] rounded-lg bg-emerald-500 text-neutral-950 text-xs font-extrabold cursor-pointer">Kirim Laporan WA</button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 overflow-x-auto pb-2 -mx-3 px-3 sm:mx-0 sm:px-0">
+          ${d.monthlyYtd.map(m => `
+            <button onclick="state.selectedMonthIndex=${m.monthIndex};renderOverview()" class="px-3.5 py-2 min-h-[40px] rounded-lg text-xs font-bold whitespace-nowrap shrink-0 border-2 cursor-pointer ${m.monthIndex === mRow.monthIndex ? 'bg-[#B9FF66] text-neutral-950 border-neutral-950 shadow-[2px_2px_0px_0px_#0a0a0a]' : 'bg-white dark:bg-neutral-900 text-neutral-700 dark:text-neutral-300 border-neutral-950 dark:border-neutral-300'}">${esc(m.month.slice(0,3))}${m.month.toLowerCase()===d.activeMonthName.toLowerCase()?' *':''}</button>
+          `).join('')}
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+          <div class="lg:col-span-7 brutal-card rounded-xl bg-white dark:bg-[#1A1A1A] overflow-hidden flex flex-col justify-between">
+            <div class="px-5 py-3 bg-[#B9FF66] text-neutral-950 border-b-2 border-neutral-950 dark:border-neutral-200 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-2 text-xs font-extrabold tracking-tight">
+                ${logoSvg('w-5 h-5')}
+                <span>Pencapaian MTD Dept · ${esc(k.label)}</span>
+              </div>
+              <span class="text-xs font-mono font-bold tabular-nums">Pace Std ${paceClip.toFixed(0)}%</span>
+            </div>
+
+            <div class="p-5 sm:p-6 flex-1 flex flex-col justify-between">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+                <div class="space-y-2.5 flex-1 min-w-0">
+                  <div class="text-3xl sm:text-4xl font-extrabold font-mono tabular-nums tracking-tight text-neutral-950 dark:text-neutral-50">${formatIDR(k.mtd)}</div>
+                  <div class="text-sm text-neutral-700 dark:text-neutral-300">Target Bulan Ini: <strong class="font-mono font-bold tabular-nums text-neutral-950 dark:text-neutral-100">${formatIDR(k.target)}</strong></div>
+                  <div class="pt-1 text-xs font-bold ${k.gapPct >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'}">${k.gapPct >= 0 ? 'CAPAI STANDAR' : 'BELUM CAPAI STANDAR'} (${formatSignedPct(k.gapPct)})</div>
+                </div>
+                <div class="relative w-32 h-32 shrink-0 self-start sm:self-center">
+                  <svg class="w-32 h-32 -rotate-90" viewBox="0 0 128 128">
+                    <circle cx="64" cy="64" r="${r}" fill="none" stroke-width="12" class="stroke-neutral-200 dark:stroke-neutral-800"/>
+                    <circle cx="64" cy="64" r="${r}" fill="none" stroke-width="12" stroke-dasharray="${(paceClip/100)*circ} ${circ}" class="stroke-neutral-400/60 dark:stroke-neutral-600/70"/>
+                    <circle cx="64" cy="64" r="${r}" fill="none" stroke-width="12" stroke-dasharray="${circ}" stroke-dashoffset="${offset}" class="${k.gapPct >= 0 ? 'stroke-emerald-600 dark:stroke-[#B9FF66]' : 'stroke-neutral-950 dark:stroke-[#FFE600]'}"/>
+                  </svg>
+                  <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                    <span class="text-xl font-extrabold font-mono tabular-nums text-neutral-950 dark:text-neutral-50">${k.pctMtd.toFixed(1)}%</span>
+                    <span class="text-[11px] font-bold text-neutral-600 dark:text-neutral-400">Ach MTD</span>
+                  </div>
+                </div>
+              </div>
+              <div class="mt-6 pt-5 border-t-2 border-neutral-950 dark:border-neutral-700 grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-0 sm:divide-x-2 sm:divide-neutral-950 dark:sm:divide-neutral-700">
+                <div class="sm:pr-4"><div class="text-xs font-bold text-neutral-500 dark:text-neutral-400">Should Be MTD</div><div class="mt-1 text-base font-extrabold font-mono tabular-nums">${formatIDR(k.shouldBeMtd)}</div></div>
+                <div class="sm:px-4"><div class="text-xs font-bold text-neutral-500 dark:text-neutral-400">GAP Value</div><div class="mt-1 text-base font-extrabold font-mono tabular-nums ${k.gapValue>=0?'text-emerald-700 dark:text-emerald-400':'text-rose-700 dark:text-rose-400'}">${formatIDR(k.gapValue)}</div></div>
+                <div class="sm:pl-4"><div class="text-xs font-bold text-neutral-500 dark:text-neutral-400">GAP Persentase</div><div class="mt-1 text-base font-extrabold font-mono tabular-nums ${k.gapPct>=0?'text-emerald-700 dark:text-emerald-400':'text-rose-700 dark:text-rose-400'}">${formatSignedPct(k.gapPct)}</div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 flex flex-col gap-5">
+            <div class="brutal-card rounded-xl bg-white dark:bg-[#1A1A1A] p-5">
+              <div class="flex justify-between items-center pb-3 mb-4 border-b-2 border-neutral-950 dark:border-neutral-700">
+                <h2 class="text-sm font-extrabold font-display">Growth vs LY &amp; LM</h2>
+                <span class="text-xs font-mono font-bold text-neutral-500 dark:text-neutral-400">Value &amp; %</span>
+              </div>
+              <div class="grid grid-cols-2 gap-4 divide-x-2 divide-neutral-950 dark:divide-neutral-700">
+                <div>
+                  <div class="text-xs font-bold text-neutral-500 dark:text-neutral-400">vs LY (${esc(d.lyPeriodLabel)})</div>
+                  <div class="mt-1.5 text-2xl font-extrabold font-mono tabular-nums ${k.growthLyPct>=0?'text-emerald-700 dark:text-[#B9FF66]':'text-rose-700 dark:text-[#FF6B6B]'}">${formatSignedPct(k.growthLyPct)}</div>
+                  <div class="mt-1 text-xs font-mono font-semibold tabular-nums text-neutral-700 dark:text-neutral-300">${formatIDR(k.growthLyValue, true)}</div>
+                </div>
+                <div class="pl-4">
+                  <div class="text-xs font-bold text-neutral-500 dark:text-neutral-400">vs LM (${esc(d.lmPeriodLabel)})</div>
+                  <div class="mt-1.5 text-2xl font-extrabold font-mono tabular-nums ${k.growthLmPct>=0?'text-emerald-700 dark:text-[#B9FF66]':'text-rose-700 dark:text-[#FF6B6B]'}">${formatSignedPct(k.growthLmPct)}</div>
+                  <div class="mt-1 text-xs font-mono font-semibold tabular-nums text-neutral-700 dark:text-neutral-300">${formatIDR(k.growthLmValue, true)}</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="brutal-card rounded-xl bg-[#FFE600] text-neutral-950 p-5 flex-1 flex flex-col justify-between">
+              <div class="flex justify-between items-center">
+                <h2 class="text-sm font-extrabold font-display">Productivity Square (${d.squareMeter} m²)</h2>
+                <span class="text-xs font-mono font-extrabold tabular-nums">${prodRatio.toFixed(1)}%</span>
+              </div>
+              <div class="mt-3 flex justify-between items-baseline">
+                <div><div class="text-xs font-bold text-neutral-800">Aktual (P7)</div><div class="text-lg font-extrabold font-mono tabular-nums">Rp ${formatPlain(k.productivity)}</div></div>
+                <div class="text-right"><div class="text-xs font-bold text-neutral-800">Standar (P8)</div><div class="text-sm font-bold font-mono tabular-nums">Rp ${formatPlain(k.productivityShouldBe)}</div></div>
+              </div>
+              <div class="mt-3 h-3 w-full rounded-md border-2 border-neutral-950 bg-white overflow-hidden">
+                <div class="h-full bg-neutral-950" style="width:${Math.max(4,prodRatio)}%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-7 brutal-card rounded-xl bg-white dark:bg-[#1A1A1A] p-5 sm:p-6">
+            <h2 class="text-base font-extrabold font-display mb-1">Tren Penjualan YTD 2026</h2>
+            <div class="text-xs font-bold text-neutral-600 dark:text-neutral-400 mb-4 font-mono tabular-nums">${esc(mRow.month)}: Akt ${formatIDR(mRow.actual2026, true)} · Tgt ${formatIDR(mRow.target2026, true)} · LY ${formatIDR(mRow.actual2025, true)}</div>
+            <div class="grid grid-cols-12 gap-1.5 items-end h-40 pt-2">
+              ${d.monthlyYtd.map(m => {
+                const th = Math.round((m.target2026/maxBar)*100), ah = Math.round((m.actual2026/maxBar)*100);
+                return `<button onclick="state.selectedMonthIndex=${m.monthIndex};renderOverview()" class="flex flex-col items-center justify-end h-full gap-1 rounded-lg py-1 cursor-pointer border-2 ${m.monthIndex===mRow.monthIndex?'bg-[#B9FF66]/40 dark:bg-[#B9FF66]/15 border-neutral-950 dark:border-[#B9FF66]':'border-transparent'}">
+                  <div class="w-full flex items-end justify-center gap-0.5 h-28">
+                    <div class="w-1.5 border border-neutral-950 dark:border-neutral-400 bg-neutral-200 dark:bg-neutral-700" style="height:${Math.max(3,th)}%"></div>
+                    <div class="w-2.5 border border-neutral-950 dark:border-neutral-200 ${m.actual2026===0?'bg-neutral-100 dark:bg-neutral-800':m.ach2026Pct>=100?'bg-[#B9FF66]':'bg-[#FFE600]'}" style="height:${m.actual2026>0?Math.max(5,ah):2}%"></div>
+                  </div>
+                  <span class="text-[10px] font-mono font-bold text-neutral-700 dark:text-neutral-300">${esc(m.month.slice(0,3))}</span>
+                </button>`;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 brutal-card rounded-xl bg-white dark:bg-[#1A1A1A] p-5 sm:p-6 flex flex-col justify-between">
+            <div>
+              <div class="flex justify-between items-center pb-3 border-b-2 border-neutral-950 dark:border-neutral-700">
+                <h2 class="text-base font-extrabold font-display">People · Capaian ${d.smt.total} SMT</h2>
+                <button onclick="switchTab('commodity')" class="text-xs font-extrabold text-neutral-950 dark:text-[#B9FF66] underline underline-offset-2 cursor-pointer">Detail Komoditas</button>
+              </div>
+              <div class="mt-4 h-4 w-full rounded-md border-2 border-neutral-950 dark:border-neutral-200 overflow-hidden flex bg-neutral-100 dark:bg-neutral-800">
+                <div class="bg-[#B9FF66] h-full border-r border-neutral-950" style="width:${d.smt.starPct}%"></div>
+                <div class="bg-[#FFE600] h-full border-r border-neutral-950" style="width:${d.smt.averagePct}%"></div>
+                <div class="bg-[#FF6B6B] h-full" style="width:${d.smt.poorPct}%"></div>
+              </div>
+              <div class="mt-4 grid grid-cols-3 gap-3 divide-x-2 divide-neutral-950 dark:divide-neutral-700">
+                <div><div class="text-xs font-bold text-neutral-500 dark:text-neutral-400">Star</div><div class="text-2xl font-extrabold font-mono text-emerald-700 dark:text-[#B9FF66]">${d.smt.star}</div><div class="text-xs font-mono font-bold text-neutral-600 dark:text-neutral-400">${d.smt.starPct.toFixed(1)}%</div></div>
+                <div class="pl-3"><div class="text-xs font-bold text-neutral-500 dark:text-neutral-400">Average</div><div class="text-2xl font-extrabold font-mono text-amber-700 dark:text-[#FFE600]">${d.smt.average}</div><div class="text-xs font-mono font-bold text-neutral-600 dark:text-neutral-400">${d.smt.averagePct.toFixed(1)}%</div></div>
+                <div class="pl-3"><div class="text-xs font-bold text-neutral-500 dark:text-neutral-400">Poor</div><div class="text-2xl font-extrabold font-mono text-rose-700 dark:text-[#FF6B6B]">${d.smt.poor}</div><div class="text-xs font-mono font-bold text-neutral-600 dark:text-neutral-400">${d.smt.poorPct.toFixed(1)}%</div></div>
+              </div>
+            </div>
+            ${d.smt.members.length ? `<button onclick="state.showSmtList=!state.showSmtList;renderOverview()" class="brutal-btn mt-5 w-full min-h-[44px] px-3 py-2 rounded-lg bg-[#F4F1EA] dark:bg-neutral-900 text-xs font-extrabold cursor-pointer">${state.showSmtList?'Tutup':'Lihat'} ${d.smt.members.length} Daftar SMT</button>` : ''}
+          </div>
+        </div>
+
+        ${state.showSmtList ? `
+          <div class="brutal-card rounded-xl bg-white dark:bg-[#1A1A1A] p-5">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b-2 border-neutral-950 dark:border-neutral-700">
+              <h3 class="text-base font-extrabold font-display">Daftar Pencapaian SMT</h3>
+              <div class="flex gap-1.5">
+                ${['ALL','STAR','AVERAGE','POOR'].map(c => `<button onclick="state.smtFilter='${c}';renderOverview()" class="px-3 py-1.5 text-xs font-bold rounded-lg border-2 cursor-pointer ${state.smtFilter===c?'bg-[#B9FF66] text-neutral-950 border-neutral-950 shadow-[2px_2px_0px_0px_#0a0a0a]':'bg-white dark:bg-neutral-900 border-neutral-950 dark:border-neutral-300'}">${c==='ALL'?'Semua':c}</button>`).join('')}
+              </div>
+            </div>
+            <div class="overflow-x-auto"><table class="w-full text-left border-collapse text-sm">
+              <thead><tr class="border-b-2 border-neutral-950 dark:border-neutral-700 text-xs font-bold text-neutral-600 dark:text-neutral-400"><th class="py-2">Nama</th><th class="py-2 text-right">Sales</th><th class="py-2 text-right">Ach %</th><th class="py-2 text-right">Kategori</th></tr></thead>
+              <tbody class="divide-y-2 divide-neutral-200 dark:divide-neutral-800">
+                ${smtMembers.map(m => `<tr><td class="py-2.5 font-bold">${esc(m.name)}</td><td class="py-2.5 text-right font-mono tabular-nums font-bold">${formatIDR(m.sales)}</td><td class="py-2.5 text-right font-mono tabular-nums font-bold">${m.achPct.toFixed(1)}%</td><td class="py-2.5 text-right text-xs font-extrabold">${m.category}</td></tr>`).join('')}
+              </tbody>
+            </table></div>
+          </div>` : ''}
+      `;
+    }
+
+    function renderCommodity() {
+      const d = state.data;
+      const q = state.searchQuery.trim().toLowerCase();
+      const prods = d.products.filter(p => {
+        if (state.selectedCommodity !== 'ALL' && p.commodity !== state.selectedCommodity) return false;
+        if (state.selectedCmh !== 'ALL' && String(p.cmh).toUpperCase() !== state.selectedCmh) return false;
+        if (q && !p.name.toLowerCase().includes(q) && !p.sku.toLowerCase().includes(q)) return false;
+        if (state.periodView === 'ly') return p.lyValue > 0 || p.lyQty > 0;
+        if (state.periodView === 'lm') return p.lmValue > 0 || p.lmQty > 0;
+        return p.currentValue > 0 || p.currentQty > 0;
+      }).sort((a,b) => {
+        if (state.periodView === 'ly') return state.topSortMode === 'value' ? b.lyValue - a.lyValue : b.lyQty - a.lyQty;
+        if (state.periodView === 'lm') return state.topSortMode === 'value' ? b.lmValue - a.lmValue : b.lmQty - a.lmQty;
+        return state.topSortMode === 'value' ? b.currentValue - a.currentValue : (b.currentQty - a.currentQty || b.currentValue - a.currentValue);
+      }).slice(0, 20);
+
+      document.getElementById('tab-commodity').innerHTML = `
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div>
+            <div class="text-xs font-medium text-neutral-600 dark:text-neutral-400">Resume Produk · BB01 – BB05 · CORE / MEDIUM / HIGH</div>
+            <h1 class="mt-1 text-2xl sm:text-4xl font-extrabold font-display tracking-tight">Komoditas &amp; Produk</h1>
+          </div>
+          <div class="flex items-center gap-1.5 overflow-x-auto self-start md:self-auto pb-1">
+            ${[['compare','Perbandingan'],['current','Bulan Berjalan'],['ly','LY 2025'],['lm','LM']].map(([id,lb]) => `
+              <button onclick="state.periodView='${id}';renderCommodity()" class="px-3.5 py-2 min-h-[40px] text-xs font-bold rounded-lg border-2 cursor-pointer whitespace-nowrap ${state.periodView===id?'bg-[#B9FF66] text-neutral-950 border-neutral-950 shadow-[2px_2px_0px_0px_#0a0a0a]':'bg-white dark:bg-neutral-900 border-neutral-950 dark:border-neutral-300'}">${lb}</button>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="brutal-card rounded-xl bg-white dark:bg-[#1A1A1A] p-5 sm:p-6 overflow-x-auto">
+          <h2 class="text-base font-extrabold font-display mb-4 pb-3 border-b-2 border-neutral-950 dark:border-neutral-700">Resume Commodity (BB01 – BB05)</h2>
+          <table class="w-full text-left border-collapse min-w-[640px] text-sm">
+            <thead><tr class="border-b-2 border-neutral-950 dark:border-neutral-700 text-xs font-bold text-neutral-600 dark:text-neutral-400"><th class="py-2.5">Komoditas</th><th class="py-2.5 text-right">Berjalan</th><th class="py-2.5 text-right">LY</th><th class="py-2.5 text-right">LM</th><th class="py-2.5 text-right">Growth LY</th><th class="py-2.5 text-right">Growth LM</th></tr></thead>
+            <tbody class="divide-y-2 divide-neutral-200 dark:divide-neutral-800">
+              ${d.commodities.map(c => `
+                <tr onclick="state.selectedCommodity=state.selectedCommodity==='${c.code}'?'ALL':'${c.code}';renderCommodity()" class="cursor-pointer ${state.selectedCommodity===c.code?'bg-[#B9FF66]/45 dark:bg-[#B9FF66]/15':'hover:bg-[#F4F1EA]/80 dark:hover:bg-neutral-800/50'}">
+                  <td class="py-3.5 pr-4">
+                    <div class="flex items-center gap-3">
+                      <span class="w-9 h-9 rounded-lg border-2 border-neutral-950 dark:border-neutral-300 bg-[#F4F1EA] dark:bg-neutral-900 flex items-center justify-center shrink-0 text-neutral-950 dark:text-[#B9FF66]">${comIcon(c.code)}</span>
+                      <div><div class="font-extrabold">${c.code} · ${esc(c.name)}</div><div class="text-xs text-neutral-600 dark:text-neutral-400 font-mono tabular-nums">Share ${c.sharePct.toFixed(1)}% · ${c.currentQty} pcs</div></div>
+                    </div>
+                  </td>
+                  <td class="py-3.5 text-right font-mono tabular-nums"><div class="font-extrabold">${formatIDR(c.currentValue)}</div><div class="text-xs text-neutral-600 dark:text-neutral-400">${c.currentQty} pcs</div></td>
+                  <td class="py-3.5 text-right font-mono tabular-nums"><div class="font-semibold">${formatIDR(c.lyValue)}</div><div class="text-xs text-neutral-500">${c.lyQty} pcs</div></td>
+                  <td class="py-3.5 text-right font-mono tabular-nums"><div class="font-semibold">${formatIDR(c.lmValue)}</div><div class="text-xs text-neutral-500">${c.lmQty} pcs</div></td>
+                  <td class="py-3.5 text-right font-mono tabular-nums font-extrabold ${c.growthLyPct>=0?'text-emerald-700 dark:text-[#B9FF66]':'text-rose-700 dark:text-[#FF6B6B]'}">${formatSignedPct(c.growthLyPct)}</td>
+                  <td class="py-3.5 text-right font-mono tabular-nums font-extrabold ${c.growthLmPct>=0?'text-emerald-700 dark:text-[#B9FF66]':'text-rose-700 dark:text-[#FF6B6B]'}">${formatSignedPct(c.growthLmPct)}</td>
+                </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-6 brutal-card rounded-xl bg-white dark:bg-[#1A1A1A] p-5 sm:p-6">
+            <h2 class="text-base font-extrabold font-display mb-3 pb-3 border-b-2 border-neutral-950 dark:border-neutral-700">Segmentasi CMH (CORE · MEDIUM · HIGH)</h2>
+            <div class="divide-y-2 divide-neutral-200 dark:divide-neutral-800">
+              ${d.cmh.map(r => `
+                <button onclick="state.selectedCmh=state.selectedCmh==='${r.tier}'?'ALL':'${r.tier}';renderCommodity()" class="w-full py-3.5 text-left flex justify-between items-center cursor-pointer ${state.selectedCmh===r.tier?'bg-[#B9FF66]/45 dark:bg-[#B9FF66]/15 rounded-lg px-2':''}">
+                  <div><div class="font-extrabold text-sm">${r.tier}</div><div class="text-xs text-neutral-600 dark:text-neutral-400 font-mono">${r.currentQty} pcs · Share ${r.sharePct.toFixed(1)}%</div></div>
+                  <div class="text-right font-mono tabular-nums"><div class="font-extrabold">${formatIDR(r.currentValue)}</div><div class="text-xs text-neutral-600 dark:text-neutral-400">LY ${formatIDR(r.lyValue,true)} · LM ${formatIDR(r.lmValue,true)}</div></div>
+                </button>`).join('')}
+            </div>
+          </div>
+
+          <div class="lg:col-span-6 brutal-card rounded-xl bg-[#FFE600] text-neutral-950 p-5 sm:p-6">
+            <h2 class="text-base font-extrabold font-display mb-3 pb-3 border-b-2 border-neutral-950">Summary Product Generate Otomatis</h2>
+            <pre class="whitespace-pre-wrap font-sans text-xs font-medium leading-relaxed text-neutral-950">${esc(d.autoSummary.narrativeText)}</pre>
+          </div>
+        </div>
+
+        <div class="brutal-card rounded-xl bg-white dark:bg-[#1A1A1A] p-5 sm:p-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 pb-3 border-b-2 border-neutral-950 dark:border-neutral-700">
+            <h2 class="text-base font-extrabold font-display">Penjualan Produk Tertinggi</h2>
+            <div class="flex flex-wrap gap-2">
+              <input type="text" value="${esc(state.searchQuery)}" oninput="state.searchQuery=this.value;renderCommodity()" placeholder="Cari SKU / nama produk..." class="px-3 py-2 min-h-[40px] rounded-lg border-2 border-neutral-950 dark:border-neutral-300 bg-[#F4F1EA] dark:bg-neutral-900 text-xs font-medium"/>
+              <div class="flex gap-1">
+                <button onclick="state.topSortMode='value';renderCommodity()" class="px-3 py-2 min-h-[40px] text-xs font-bold rounded-lg border-2 cursor-pointer ${state.topSortMode==='value'?'bg-[#B9FF66] text-neutral-950 border-neutral-950':'bg-white dark:bg-neutral-900 border-neutral-950 dark:border-neutral-300'}">By Value</button>
+                <button onclick="state.topSortMode='qty';renderCommodity()" class="px-3 py-2 min-h-[40px] text-xs font-bold rounded-lg border-2 cursor-pointer ${state.topSortMode==='qty'?'bg-[#B9FF66] text-neutral-950 border-neutral-950':'bg-white dark:bg-neutral-900 border-neutral-950 dark:border-neutral-300'}">By Qty</button>
+              </div>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-1.5 mb-4 pb-3 border-b-2 border-neutral-200 dark:border-neutral-800">
+            ${['ALL',...ALL_BB].map(c => `<button onclick="state.selectedCommodity='${c}';renderCommodity()" class="px-3 py-1.5 rounded-lg text-xs font-bold border-2 cursor-pointer ${state.selectedCommodity===c?'bg-[#B9FF66] text-neutral-950 border-neutral-950 shadow-[2px_2px_0px_0px_#0a0a0a]':'bg-white dark:bg-neutral-900 border-neutral-950 dark:border-neutral-300'}">${c==='ALL'?'Semua BB':c}</button>`).join('')}
+            ${['ALL',...ALL_CMH].map(t => `<button onclick="state.selectedCmh='${t}';renderCommodity()" class="px-3 py-1.5 rounded-lg text-xs font-bold border-2 cursor-pointer ${state.selectedCmh===t?'bg-[#FFE600] text-neutral-950 border-neutral-950 shadow-[2px_2px_0px_0px_#0a0a0a]':'bg-white dark:bg-neutral-900 border-neutral-950 dark:border-neutral-300'}">${t==='ALL'?'Semua CMH':t}</button>`).join('')}
+          </div>
+          <div class="divide-y-2 divide-neutral-200 dark:divide-neutral-800">
+            ${prods.map((p, i) => {
+              const pv = state.periodView==='ly'?p.lyValue:state.periodView==='lm'?p.lmValue:p.currentValue;
+              const pq = state.periodView==='ly'?p.lyQty:state.periodView==='lm'?p.lmQty:p.currentQty;
+              return `<div class="py-3.5 flex justify-between items-center gap-4">
+                <div class="flex items-center gap-3 min-w-0">
+                  <span class="w-8 h-8 rounded-lg border-2 border-neutral-950 dark:border-neutral-300 bg-[#F4F1EA] dark:bg-neutral-900 flex items-center justify-center shrink-0 text-neutral-950 dark:text-[#B9FF66]">${comIcon(p.commodity)}</span>
+                  <div class="min-w-0"><div class="text-sm font-extrabold truncate">${i+1}. ${esc(p.name)}</div><div class="text-xs text-neutral-600 dark:text-neutral-400 font-mono">${esc(p.sku)} · ${p.commodity} · ${esc(p.cmh)}</div></div>
+                </div>
+                <div class="text-right font-mono tabular-nums shrink-0"><div class="text-sm font-extrabold">${formatIDR(pv)}</div><div class="text-xs font-bold text-neutral-600 dark:text-neutral-400">${pq} pcs</div></div>
+              </div>`;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // TEMPLATE LAPORAN WA — PERSIS SAMA SEPERTI SCRIPT AWAL
+    // =========================================================================
+    function buildWaText() {
+      const d = state.data;
+      const w = state.waOverrides;
+      const getCom = c => d.commodities.find(x => x.code === c) || { code:c, name:COM_NAMES[c], currentValue:0, currentQty:0, lyValue:0, lyQty:0, lmValue:0, lmQty:0 };
+      const bb03 = getCom('BB03');
+      const list = (bb03.currentValue > 0 || bb03.lyValue > 0 || bb03.lmValue > 0) ? ['BB01','BB02','BB03','BB04','BB05'] : ['BB01','BB02','BB04','BB05'];
+      const fmtLine = (c, mode) => {
+        const x = getCom(c);
+        const val = mode==='cur'?x.currentValue:mode==='ly'?x.lyValue:x.lmValue;
+        const qty = mode==='cur'?x.currentQty:mode==='ly'?x.lyQty:x.lmQty;
+        return '• ' + x.code + ' ' + x.name + ' : Rp ' + formatPlain(val) + ' (' + qty + ' pcs)';
+      };
+      return [
+        'Assalamualaikum ' + w.recipients,
+        'Berikut pencapaian Dept Table & Cabinet ' + w.monthLabel + ' mohon maaf belum capai Std🙏',
+        '',
+        '*TABLE & CABINET*',
+        'BB (TABEL & CABINET)',
+        'Target : Rp ' + formatPlain(d.kpi.target),
+        'Mtd dept : Rp ' + formatPlain(d.kpi.mtd) + ' (' + d.kpi.pctMtd.toFixed(2) + '% · GAP ' + formatSignedPct(d.kpi.gapPct) + ' / Rp ' + formatPlain(d.kpi.gapValue) + ')',
+        'Growth LY : ' + formatSignedPct(d.kpi.growthLyPct),
+        'Growth LM : ' + formatSignedPct(d.kpi.growthLmPct),
+        '',
+        '*ANALISA*',
+        '*Commodity*',
+        '*Bulan Berjalan ' + w.monthLabel + '*',
+        ...list.map(c => fmtLine(c, 'cur')),
+        '',
+        '*Bulan LY ' + d.lyPeriodLabel + '*',
+        ...list.map(c => fmtLine(c, 'ly')),
+        '',
+        '*Bulan LM ' + d.lmPeriodLabel + '*',
+        ...list.map(c => fmtLine(c, 'lm')),
+        '',
+        '*Summary Product (Auto):*',
+        d.autoSummary.narrativeText,
+        '',
+        '====',
+        '*PEOPLE*',
+        'Pencapaian ' + w.smtTotalLabel + ' SMT :',
+        '• Poor : ' + d.smt.poor + ' (' + d.smt.poorPct.toFixed(1) + '%)',
+        '• Average : ' + d.smt.average + ' (' + d.smt.averagePct.toFixed(1) + '%)',
+        '• Star : ' + d.smt.star + ' (' + d.smt.starPct.toFixed(1) + '%)',
+        '',
+        '*PROMO*',
+        ...w.promosText.split('
+').filter(Boolean).map(p => '• ' + p.trim()),
+        '',
+        '*PLACE*',
+        '- Nilai Produktivity hanya Rp ' + formatPlain(d.kpi.productivity) + ' yang belum mencapai angka seharusnya standart perhari ini Rp ' + formatPlain(d.kpi.productivityShouldBe) + ' dari produktivity square (' + d.squareMeter + ' m²) yang ada untuk mencapai std.',
+        '',
+        '*Activity yg sudah dilakukan*',
+        ...w.activitiesText.split('
+').filter(Boolean).map(a => '- ' + a.trim()),
+        '',
+        '*Action plan*',
+        '1) Focus Selling 1 day 1 produk medium-high Value Produk.',
+        '2) ' + w.actionPlan2,
+        '',
+        'Bismillah ' + d.activeMonthName + ' capai ke 100%. 🔥🔥'
+      ].join('
+');
+    }
+
+    function updateWaPreview() {
+      const msg = buildWaText();
+      const pre = document.getElementById('wa-preview');
+      const link = document.getElementById('wa-send-link');
+      if (pre) pre.textContent = msg;
+      if (link) link.href = 'https://wa.me/?text=' + encodeURIComponent(msg);
+    }
+
+    function copyWa() {
+      const msg = buildWaText();
+      navigator.clipboard.writeText(msg).then(() => {
+        const b = document.getElementById('btn-copy-wa');
+        if (b) { b.textContent = 'Tersalin!'; setTimeout(() => b.textContent = 'Salin Pesan', 2000); }
+      });
+    }
+
+    function regenActionPlan() {
+      state.waOverrides.actionPlan2 = state.data.autoSummary.recommendedActionPlan;
+      const el = document.getElementById('wa-ap2');
+      if (el) el.value = state.waOverrides.actionPlan2;
+      updateWaPreview();
+    }
+
+    function renderWhatsApp() {
+      const w = state.waOverrides;
+      const msg = buildWaText();
+      document.getElementById('tab-whatsapp').innerHTML = `
+        <div>
+          <div class="text-xs font-medium text-neutral-600 dark:text-neutral-400">Direct Report WhatsApp · Terisi Otomatis dari Sheet</div>
+          <h1 class="mt-1 text-2xl sm:text-4xl font-extrabold font-display tracking-tight">Generator Laporan WhatsApp</h1>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-5 brutal-card rounded-xl bg-white dark:bg-[#1A1A1A] p-5 space-y-3">
+            <h2 class="text-base font-extrabold font-display pb-3 border-b-2 border-neutral-950 dark:border-neutral-700">Penyesuaian Isian</h2>
+            <div><label class="block text-xs font-bold text-neutral-700 dark:text-neutral-300 mb-1">Penerima</label><input type="text" value="${esc(w.recipients)}" oninput="state.waOverrides.recipients=this.value;updateWaPreview()" class="w-full px-3 py-2 rounded-lg border-2 border-neutral-950 dark:border-neutral-300 bg-[#F4F1EA] dark:bg-neutral-900 text-sm font-medium"/></div>
+            <div class="grid grid-cols-2 gap-3">
+              <div><label class="block text-xs font-bold text-neutral-700 dark:text-neutral-300 mb-1">Bulan</label><input type="text" value="${esc(w.monthLabel)}" oninput="state.waOverrides.monthLabel=this.value;updateWaPreview()" class="w-full px-3 py-2 rounded-lg border-2 border-neutral-950 dark:border-neutral-300 bg-[#F4F1EA] dark:bg-neutral-900 text-sm font-medium"/></div>
+              <div><label class="block text-xs font-bold text-neutral-700 dark:text-neutral-300 mb-1">Jumlah SMT</label><input type="text" value="${esc(w.smtTotalLabel)}" oninput="state.waOverrides.smtTotalLabel=this.value;updateWaPreview()" class="w-full px-3 py-2 rounded-lg border-2 border-neutral-950 dark:border-neutral-300 bg-[#F4F1EA] dark:bg-neutral-900 text-sm font-mono font-bold"/></div>
+            </div>
+            <div><label class="block text-xs font-bold text-neutral-700 dark:text-neutral-300 mb-1">Daftar Promo</label><textarea rows="4" oninput="state.waOverrides.promosText=this.value;updateWaPreview()" class="w-full px-3 py-2 rounded-lg border-2 border-neutral-950 dark:border-neutral-300 bg-[#F4F1EA] dark:bg-neutral-900 text-xs font-medium">${esc(w.promosText)}</textarea></div>
+            <div><label class="block text-xs font-bold text-neutral-700 dark:text-neutral-300 mb-1">Activity</label><textarea rows="3" oninput="state.waOverrides.activitiesText=this.value;updateWaPreview()" class="w-full px-3 py-2 rounded-lg border-2 border-neutral-950 dark:border-neutral-300 bg-[#F4F1EA] dark:bg-neutral-900 text-xs font-medium">${esc(w.activitiesText)}</textarea></div>
+            <div>
+              <div class="flex justify-between items-center mb-1"><label class="text-xs font-bold text-neutral-700 dark:text-neutral-300">Action Plan #2 (Otomatis)</label><button onclick="regenActionPlan()" class="text-[11px] font-extrabold text-neutral-950 dark:text-[#B9FF66] underline underline-offset-2 cursor-pointer">Generate dari Data</button></div>
+              <textarea id="wa-ap2" rows="3" oninput="state.waOverrides.actionPlan2=this.value;updateWaPreview()" class="w-full px-3 py-2 rounded-lg border-2 border-neutral-950 dark:border-neutral-300 bg-[#F4F1EA] dark:bg-neutral-900 text-xs font-medium">${esc(w.actionPlan2)}</textarea>
+            </div>
+          </div>
+          <div class="lg:col-span-7 brutal-card rounded-xl bg-white dark:bg-[#1A1A1A] p-5 space-y-4">
+            <div class="flex flex-wrap justify-between items-center gap-3 pb-3 border-b-2 border-neutral-950 dark:border-neutral-700">
+              <h2 class="text-base font-extrabold font-display">Pratinjau Pesan WhatsApp</h2>
+              <div class="flex gap-2">
+                <button id="btn-copy-wa" onclick="copyWa()" class="brutal-btn px-3.5 py-2 min-h-[40px] rounded-lg bg-[#FFE600] text-neutral-950 text-xs font-extrabold cursor-pointer">Salin Pesan</button>
+                <a id="wa-send-link" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener noreferrer" class="brutal-btn inline-flex items-center px-4 py-2 min-h-[40px] rounded-lg bg-[#B9FF66] text-neutral-950 text-xs font-extrabold">Kirim ke WhatsApp</a>
+              </div>
+            </div>
+            <div class="p-4 rounded-lg bg-[#F4F1EA] dark:bg-neutral-950 border-2 border-neutral-950 dark:border-neutral-300 max-h-[540px] overflow-y-auto">
+              <pre id="wa-preview" class="whitespace-pre-wrap font-sans text-xs sm:text-sm leading-relaxed">${esc(msg)}</pre>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    renderStore3DTab();
+    loadData();
+  </script>
+</body>
+</html>
