@@ -1,0 +1,8 @@
+{
+  "name": "Table & Cabinet Sales Pulse",
+  "description": "Mobile-first executive sales dashboard for Table & Cabinet (BB01–BB05) with Google Sheets & Google Apps Script (GAS) integration and direct WhatsApp reporting.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
